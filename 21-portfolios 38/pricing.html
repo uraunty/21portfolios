@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>21 Portfolios | Pricing</title>
+<meta name="description" content="One rate for the build, two ways to keep it running afterwards.">
+<link rel="canonical" href="https://21portfolios.uk/pricing">
+<link rel="icon" href="favicon-light.png" sizes="any">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="favicon-light.png">
+<link rel="preload" href="assets/fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/site.css">
+<script>/* Arriving through a page transition: mark it before the first frame, so the opening section is placed and the transition is its only entrance, and name a tile-to-case-study trip (site.css, .vt-arrive, case-open, case-close). */addEventListener('pagereveal',function(e){var t=e.viewTransition;if(!t)return;document.documentElement.classList.add('vt-arrive');try{var f=navigation.activation.from,c=/-case-study(\.html)?$/,l=/^\/(index(\.html)?|home|work(\.html)?)?$/,h=location.pathname;f=f&&new URL(f.url).pathname;if(f&&c.test(h)&&l.test(f))t.types.add('case-open');else if(f&&c.test(f)&&l.test(h)&&(navigation.activation.navigationType==='traverse'||/^\/work/.test(h)))t.types.add('case-close')}catch(x){}});</script>
+<style>
+  .price-block{ display:grid; grid-template-columns:1fr auto; gap:clamp(30px,5vw,70px); align-items:end; padding-bottom:clamp(30px,4vw,50px); border-bottom:1px solid var(--rule); }
+  .price-num{ font-size:clamp(3.4rem,11vw,9rem); line-height:0.82; }
+  .price-num sup{ font-size:0.34em; vertical-align:super; font-weight:700; }
+  .price-from{ font-size:0.8rem; letter-spacing:0.14em; text-transform:uppercase; color:var(--dim); margin-bottom:12px; }
+  .guarantee{ margin-top:clamp(24px,3vw,36px); color:var(--dim); font-size:1rem; }
+  .guarantee a{ color:var(--red); }
+  @media (max-width:760px){
+    .price-block{ grid-template-columns:1fr; text-align:center; justify-items:center; }
+    .guarantee{ text-align:center; }
+  }
+
+  .tiers{ display:grid; grid-template-columns:1fr 1fr; gap:clamp(20px,3vw,34px); margin-top:clamp(34px,5vw,60px); }
+  .tier{ border:1px solid var(--rule); border-radius:18px; padding:clamp(28px,3.4vw,46px); display:flex; flex-direction:column; }
+  .tier.hot{ border-color:var(--red); }
+  .tier-desc{ color:var(--dim); margin-top:10px; }
+  .tier-price{ font-size:clamp(2.2rem,4.6vw,3.4rem); margin:clamp(20px,3vw,32px) 0; line-height:0.9; }
+  .tier-price span{ font-family:var(--body); font-size:0.92rem; font-weight:500; color:var(--dim); letter-spacing:0; text-transform:none; }
+  .tier ul{ list-style:none; margin-bottom:28px; }
+  .tier li{ padding:12px 0; border-top:1px solid var(--rule); color:var(--dim); font-size:0.96rem; display:flex; gap:12px; align-items:flex-start; }
+  .tier li::before{ content:''; flex:none; width:7px; height:7px; margin-top:7px; border-radius:50%; background:var(--red); }
+  .tier .btn{ margin-top:auto; justify-content:center; }
+  @media (max-width:820px){ .tiers{ grid-template-columns:1fr; } }
+  /* One plan: a single wide card, name and price beside what is in it. */
+  .tiers.one{ grid-template-columns:1fr; }
+  .tier-wide{ display:grid; grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr); gap:clamp(28px,4.4vw,64px); align-items:start; }
+  .tier-wide .tier-top{ display:flex; flex-direction:column; }
+  .tier-wide .tier-top .btn{ margin-top:0; align-self:flex-start; }
+  .tier-wide ul{ margin-bottom:0; }
+  .tier-wide li:first-child{ border-top:0; padding-top:0; }
+  @media (max-width:820px){
+    .tier-wide{ grid-template-columns:1fr; }
+    .tier-wide .tier-top .btn{ align-self:stretch; }
+    .tier-wide li:first-child{ border-top:1px solid var(--rule); padding-top:12px; }
+  }
+  @media (max-width:760px){
+    .tier{ text-align:center; padding:34px 24px; }
+    .tier li{ text-align:left; line-height:1.6; padding-block:16px; }
+  }
+
+  .notes{ margin-top:clamp(34px,5vw,60px); display:grid; gap:10px; color:var(--dim); font-size:0.92rem; }
+  @media (max-width:760px){ .support-head{ text-align:center; } .support-lede{ text-align:center; margin-inline:auto; } }
+  @media (max-width:760px){ .notes{ text-align:center; gap:18px; line-height:1.65; max-width:34ch; margin-inline:auto; } }
+  .cta{ text-align:center; }
+  .cta-actions{ display:flex; gap:26px; justify-content:center; align-items:center; flex-wrap:wrap; margin-top:clamp(28px,4vw,48px); }
+</style>
+</head>
+<body>
+
+<div class="grain" aria-hidden="true"></div>
+
+<header class="site-head">
+  <a href="/" class="brand">21 Portfolios</a>
+  <div class="head-right">
+    <a href="/propose" class="head-link hide-sm">Start a project</a>
+    <button class="menu-btn" aria-label="Menu" aria-expanded="false"><i></i><i></i></button>
+  </div>
+</header>
+
+<nav class="menu" id="menu">
+  <div class="menu-top">
+    <b data-c="site.nav.yahya-deeni">Yahya Deeni</b>
+    <span class="menu-clock" data-clock>--:--</span>
+  </div>
+
+  <div class="menu-head" data-menu-head aria-hidden="true">Menu</div>
+
+  <div class="bento">
+
+    <a href="/" class="bento-card b-home" data-headline="Home" aria-label="Home">
+      <svg class="bento-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
+      <span data-c="site.nav.home" class="bento-label">Home</span>
+    </a>
+
+    <a href="/work" class="bento-card b-work" data-headline="Work" aria-label="Work">
+      <svg class="bento-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path></svg>
+      <span data-c="site.nav.work" class="bento-label">Work</span>
+    </a>
+
+    <a href="/pricing" class="bento-card b-pricing" data-headline="Pricing" aria-label="Pricing">
+      <svg class="bento-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"></path><line x1="7" y1="7" x2="7.01" y2="7"></line></svg>
+      <span data-c="site.nav.pricing" class="bento-label">Pricing</span>
+    </a>
+
+    <div class="bento-card bento-worked">
+      <span data-c="site.nav.worked-with" class="worked-label">Worked with</span>
+      <span class="mark-swap" data-mark-swap>
+            <span data-c="site.nav.abinci" class="brandmark brandmark--abinci" data-at="in">Abinci</span>
+            <span data-c="site.nav.prunt" class="brandmark brandmark--prunt" data-at="next">Prunt</span>
+          </span>
+    </div>
+
+    <div class="bento-col3">
+      <a href="/faq" class="bento-card b-faq" data-headline="Questions" aria-label="FAQ">
+        <svg class="bento-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M9.1 9.6a3 3 0 0 1 5.8 1c0 2-2.9 2.6-2.9 4"></path><line x1="12" y1="17.6" x2="12.01" y2="17.6"></line></svg>
+        <span data-c="site.nav.faq" class="bento-label">FAQ</span>
+      </a>
+      <a href="/propose" class="bento-card b-propose" data-headline="Start a project" aria-label="Start a project">
+        <svg class="bento-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
+        <span data-c="site.nav.start" class="bento-label">Start</span>
+      </a>
+    </div>
+
+  </div>
+
+  <div class="menu-foot">
+    <a href="mailto:yahyadeeni1@gmail.com">yahyadeeni1@gmail.com</a>
+    <a href="tel:+447341106344">+44 7341 106344</a>
+    <span data-c="site.nav.scotland">Scotland</span>
+  </div>
+</nav>
+
+<main>
+
+  <section class="s p-hero">
+    <div class="bg" aria-hidden="true"></div>
+    <div class="shell">
+      <h1 class="display huge rv" style="--chars:7"><span data-c="pricing.hero.pricing">Pricing</span></h1>
+      <p data-c="pricing.pricing.one-rate-for" class="lede fade" style="--d:220ms">One rate for the build, and one plan to keep it running afterwards.</p>
+    </div>
+  </section>
+
+  <section class="s s-light pad">
+    <div class="bg" aria-hidden="true"></div>
+    <div class="shell">
+      <div class="price-block">
+        <div>
+          <h2 class="display mid rv"><span data-c="pricing.pricing.web-and-brand">Web and brand projects</span></h2>
+          <p data-c="pricing.web-and-brand-projects.every-project-starts" class="lede fade" style="margin-top:20px">Every project starts from the same baseline. Final cost moves with scope, meaning pages, features and complexity. You get a fixed quote before any work begins.</p>
+        </div>
+        <div>
+          <div class="price-from fade">Starting from</div>
+          <div class="price-num display fade" data-stretch><sup>&pound;</sup>2,999</div>
+        </div>
+      </div>
+      <p class="guarantee fade">Delivered within thirty working days, or you take ten percent off the final price. <a href="/terms" class="btn-line">See the full guarantee</a></p>
+      <p data-c="pricing.web-and-brand-projects.once-you-say" class="fade" style="margin-top:clamp(22px,2.4vw,32px);color:var(--dim);max-width:60ch">Once you say yes, you get a private portal link of your own. The agreement with your figures in it, what I still need from you, and where the build is up to, all in one place. It is emailed to you and it is not linked from anywhere on this site.</p>
+    </div>
+  </section>
+
+  <section class="s pad">
+    <div class="bg" aria-hidden="true"></div>
+    <div class="shell">
+      <h2 class="display big rv support-head"><span data-c="pricing.web-and-brand-projects.ongoing-support">Ongoing support</span></h2>
+      <p data-c="pricing.ongoing-support.once-the-site" class="lede fade support-lede" style="margin-top:18px">One plan, built for portfolio, agency and charity sites: your own admin panel to change it whenever you like, with me behind it for everything else. It is not a condition of the build.</p>
+
+      <div class="tiers one">
+        <div class="tier hot tier-wide fade">
+          <div class="tier-top">
+            <h3 data-c="pricing.ongoing-support.partner" class="display sm">Partner</h3>
+            <p data-c="pricing.partner.your-own-admin" class="tier-desc">Your own admin panel, and me behind it.</p>
+            <div class="tier-price display">&pound;249<span data-c="pricing.partner.month"> / month</span></div>
+            <a href="/propose" class="btn">Get started</a>
+          </div>
+          <ul>
+            <li data-c="pricing.partner.your-own-admin-2">Your own admin panel: change any word, image, project, case study or news post whenever you like. Preview it first, undo it after</li>
+            <li data-c="pricing.partner.every-enquiry-and">Every enquiry and sign up in one inbox, from new business to volunteers and event places, marked as you reply</li>
+            <li data-c="pricing.partner.a-dashboard-of">A dashboard of what the site is doing: visits, where they came from, which work gets looked at, and what turned into an enquiry</li>
+            <li data-c="pricing.partner.donations-and-payments">Donations and payments through your own Stripe account, if the site takes them</li>
+            <li data-c="pricing.partner.logins-for-up">Logins for up to three people, a handover call, and anything new made editable when you need it</li>
+            <li data-c="pricing.partner.anything-i-built">Anything I built that breaks is fixed free, for as long as you are on the plan</li>
+            <li data-c="pricing.partner.hosting-domain-security">Hosting, domain, security certificate and uptime looked after, and a reply the same working day</li>
+            <li data-c="pricing.partner.an-hour-a">An hour a month of my time for what the panel cannot do, a monthly report, and fifteen percent off anything bigger</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="notes fade">
+        <p data-c="pricing.partner.cancel-any-time">The first three months are the minimum. After that, cancel any time: the plan runs to the end of the month you have paid for.</p>
+        <p data-c="pricing.partner.when-a-plan">When a plan ends, the panel switches off and every change you made is written into the site itself, so it stays exactly as it was. The site is always yours.</p>
+        <p data-c="pricing.partner.past-your-plans">Past the hour, it is one hundred pounds an hour, and I say so before I start, never after.</p>
+        <p data-c="pricing.partner.payments-donations-and">Payments, donations and automatic emails run on accounts in your name, and I will need access to them to set them up. Never send passwords or keys by email; I will show you a safe way.</p>
+        <p data-c="pricing.partner.already-a-client">Already a client? Start a plan from the Maintenance tab in your portal, by card.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="s s-red pad cta">
+    <div class="bg" aria-hidden="true"></div>
+    <div class="shell">
+      <h2 class="display big rv"><span data-c="pricing.partner.got-something-to">Got something to build?</span></h2>
+      <div class="cta-actions fade">
+        <a href="/propose" class="btn" style="background:var(--ink);color:var(--paper)">Start a project</a>
+        <a href="tel:+447341106344" class="btn-line">+44 7341 106344</a>
+      </div>
+    </div>
+  </section>
+
+  <footer class="site-foot">
+    <div class="shell">
+      <div class="foot-top">
+        <a class="foot-mark" href="/" aria-label="21 Portfolios, home">
+          <img src="yd-mark.webp" alt="" width="617" height="367">
+        </a>
+        <div class="foot-nav">
+          <div class="foot-col">
+            <h4 data-c="site.foot.site">Site</h4>
+            <a href="/">Home</a>
+            <a href="/work">Work</a>
+            <a href="/pricing">Pricing</a>
+            <a href="/faq">Questions</a>
+            <a href="/propose">Start a project</a>
+          </div>
+          <div class="foot-col">
+            <h4 data-c="site.foot.contact">Contact</h4>
+            <a href="mailto:yahyadeeni1@gmail.com">yahyadeeni1@gmail.com</a>
+            <a href="tel:+447341106344">+44 7341 106344</a>
+          </div>
+        </div>
+      </div>
+      <div class="foot-bottom">
+        <span>&copy; 21 Portfolios, <span data-year>2026</span>. All rights reserved.</span>
+        <span><a href="/privacy">Privacy</a> &middot; <a href="/terms">Terms</a> &middot; <a href="/sitemap">Sitemap</a> &middot; <a href="/admin" rel="nofollow">Admin</a></span>
+      </div>
+    </div>
+  </footer>
+
+</main>
+
+<script src="assets/lenis.min.js"></script>
+<script src="assets/site.js"></script>
+<script src="assets/content.js"></script>
+</body>
+</html>

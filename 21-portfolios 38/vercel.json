@@ -1,0 +1,9 @@
+{
+  "cleanUrls": true,
+  "trailingSlash": false,
+  "redirects": [
+    { "source": "/home", "destination": "/", "permanent": true },
+    { "source": "/abinci", "destination": "/abinci-case-study", "permanent": true },
+    { "source": "/abinci.html", "destination": "/abinci-case-study", "permanent": true }
+  ]
+}

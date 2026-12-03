@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>21 Portfolios | Start a project</title>
+<meta name="description" content="Tell me what you are building. Three short steps.">
+<link rel="canonical" href="https://21portfolios.uk/propose">
+<link rel="icon" href="favicon-light.png" sizes="any">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="favicon-light.png">
+<link rel="preload" href="assets/fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/site.css">
+<script>/* Arriving through a page transition: mark it before the first frame, so the opening section is placed and the transition is its only entrance, and name a tile-to-case-study trip (site.css, .vt-arrive, case-open, case-close). */addEventListener('pagereveal',function(e){var t=e.viewTransition;if(!t)return;document.documentElement.classList.add('vt-arrive');try{var f=navigation.activation.from,c=/-case-study(\.html)?$/,l=/^\/(index(\.html)?|home|work(\.html)?)?$/,h=location.pathname;f=f&&new URL(f.url).pathname;if(f&&c.test(h)&&l.test(f))t.types.add('case-open');else if(f&&c.test(f)&&l.test(h)&&(navigation.activation.navigationType==='traverse'||/^\/work/.test(h)))t.types.add('case-close')}catch(x){}});</script>
+<style>
+  .form-grid{ display:grid; grid-template-columns:0.8fr 1.2fr; gap:clamp(34px,6vw,90px); align-items:start; }
+  @media (max-width:900px){ .form-grid{ grid-template-columns:1fr; } }
+
+  .steps{ display:grid; gap:2px; }
+  .step{ padding:clamp(18px,2.4vw,26px) 0; border-top:1px solid var(--rule); }
+  .steps .step:last-child{ border-bottom:1px solid var(--rule); }
+  .step p{ color:var(--dim); font-size:0.96rem; margin-top:6px; }
+
+  .fset{ margin-bottom:clamp(34px,4vw,54px); }
+  .fset > h2{ color:var(--red); margin-bottom:22px; }
+  .frow{ display:grid; grid-template-columns:1fr 1fr; gap:22px; }
+  @media (max-width:560px){ .frow{ grid-template-columns:1fr; } }
+  .field{ margin-bottom:22px; }
+  .field label{ display:block; font-size:0.72rem; letter-spacing:0.12em; text-transform:uppercase; color:var(--dim); margin-bottom:10px; }
+  .field input,.field textarea{
+    width:100%; padding:10px 2px 12px; border:none; border-bottom:1px solid var(--rule);
+    font-family:var(--body); font-size:1.02rem; color:var(--fg); background:transparent; border-radius:0;
+    transition:border-color .25s ease;
+  }
+  .field input:focus,.field textarea:focus{ outline:none; border-color:var(--red); }
+  .field input::placeholder,.field textarea::placeholder{ color:var(--dim); opacity:.7; }
+  .field textarea{ min-height:120px; resize:vertical; }
+
+  .opts{ display:flex; gap:12px; flex-wrap:wrap; }
+  .opt{
+    padding:13px 20px; border:1px solid var(--rule); border-radius:10px;
+    font-size:0.94rem; color:var(--fg); transition:border-color .25s,background .25s,color .25s;
+  }
+  @media (hover:hover){ .opt:hover{ border-color:var(--fg); } }
+  .opt.on{ border-color:var(--red); background:var(--red); color:var(--paper); }
+
+  .submit-row{ display:flex; align-items:center; gap:22px; flex-wrap:wrap; }
+  .submit-note{ color:var(--dim); font-size:0.88rem; }
+  .err{ color:var(--red); font-size:0.9rem; margin-top:14px; display:none; }
+  .err.show{ display:block; }
+
+  .sheet{
+    position:fixed; inset:0; z-index:350; background:rgba(10,8,7,.72); backdrop-filter:blur(4px);
+    display:flex; align-items:center; justify-content:center; padding:24px;
+    opacity:0; pointer-events:none; transition:opacity .35s ease;
+  }
+  .sheet.open{ opacity:1; pointer-events:auto; }
+  .sheet-card{ background:var(--paper); color:var(--ink); border-radius:20px; padding:clamp(26px,3vw,38px); max-width:440px; width:100%; transform:translateY(18px); transition:transform .45s var(--ease); }
+  .sheet.open .sheet-card{ transform:none; }
+  .sheet-card p{ color:rgba(10,8,7,.62); margin:10px 0 22px; font-size:0.96rem; }
+  .sheet-opt{ display:block; width:100%; text-align:left; padding:16px 18px; border:1px solid rgba(10,8,7,.16); border-radius:12px; margin-bottom:10px; font-size:0.98rem; transition:border-color .25s,background .25s; }
+  @media (hover:hover){ .sheet-opt:hover{ border-color:var(--red); background:rgba(255,34,68,.06); } }
+  .sheet-cancel{ display:block; width:100%; text-align:center; margin-top:6px; color:rgba(10,8,7,.55); font-size:0.92rem; padding:8px; }
+
+  /* Off screen rather than display:none, which some bots skip. */
+  .hp{ position:absolute; left:-9999px; top:0; width:1px; height:1px; overflow:hidden; }
+  .btn[disabled]{ opacity:.55; pointer-events:none; }
+  .done{ display:none; text-align:center; }
+  .done.show{ display:block; }
+  .live.hide{ display:none; }
+  @media (max-width:760px){ .steps,.fset{ text-align:center; } .opts,.submit-row{ justify-content:center; } .step{ padding:26px 0; } .step p{ margin-top:10px; } .fset{ margin-bottom:64px; } }
+</style>
+</head>
+<body>
+
+<div class="grain" aria-hidden="true"></div>
+
+<header class="site-head">
+  <a href="/" class="brand">21 Portfolios</a>
+  <div class="head-right">
+    <a href="#form" class="head-link hide-sm">Jump to the form</a>
+    <button class="menu-btn" aria-label="Menu" aria-expanded="false"><i></i><i></i></button>
+  </div>
+</header>
+
+<nav class="menu" id="menu">
+  <div class="menu-top">
+    <b data-c="site.nav.yahya-deeni">Yahya Deeni</b>
+    <span class="menu-clock" data-clock>--:--</span>
+  </div>
+
+  <div class="menu-head" data-menu-head aria-hidden="true">Menu</div>
+
+  <div class="bento">
+
+    <a href="/" class="bento-card b-home" data-headline="Home" aria-label="Home">
+      <svg class="bento-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
+      <span data-c="site.nav.home" class="bento-label">Home</span>
+    </a>
+
+    <a href="/work" class="bento-card b-work" data-headline="Work" aria-label="Work">
+      <svg class="bento-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path></svg>
+      <span data-c="site.nav.work" class="bento-label">Work</span>
+    </a>
+
+    <a href="/pricing" class="bento-card b-pricing" data-headline="Pricing" aria-label="Pricing">
+      <svg class="bento-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"></path><line x1="7" y1="7" x2="7.01" y2="7"></line></svg>
+      <span data-c="site.nav.pricing" class="bento-label">Pricing</span>
+    </a>
+
+    <div class="bento-card bento-worked">
+      <span data-c="site.nav.worked-with" class="worked-label">Worked with</span>
+      <span class="mark-swap" data-mark-swap>
+            <span data-c="site.nav.abinci" class="brandmark brandmark--abinci" data-at="in">Abinci</span>
+            <span data-c="site.nav.prunt" class="brandmark brandmark--prunt" data-at="next">Prunt</span>
+          </span>
+    </div>
+
+    <div class="bento-col3">
+      <a href="/faq" class="bento-card b-faq" data-headline="Questions" aria-label="FAQ">
+        <svg class="bento-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M9.1 9.6a3 3 0 0 1 5.8 1c0 2-2.9 2.6-2.9 4"></path><line x1="12" y1="17.6" x2="12.01" y2="17.6"></line></svg>
+        <span data-c="site.nav.faq" class="bento-label">FAQ</span>
+      </a>
+      <a href="/propose" class="bento-card b-propose" data-headline="Start a project" aria-label="Start a project">
+        <svg class="bento-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
+        <span data-c="site.nav.start" class="bento-label">Start</span>
+      </a>
+    </div>
+
+  </div>
+
+  <div class="menu-foot">
+    <a href="mailto:yahyadeeni1@gmail.com">yahyadeeni1@gmail.com</a>
+    <a href="tel:+447341106344">+44 7341 106344</a>
+    <span data-c="site.nav.scotland">Scotland</span>
+  </div>
+</nav>
+
+<main>
+<div class="live" id="live">
+
+  <section class="s p-hero">
+    <div class="bg" aria-hidden="true"></div>
+    <div class="shell">
+      <h1 class="display huge rv" style="--chars:5"><span data-c="propose.hero.start">Start</span></h1>
+      <p data-c="propose.start.tell-me-what" class="lede fade" style="--d:220ms">Tell me what you are building and why it matters. Three short steps, and it lands straight in my inbox.</p>
+    </div>
+  </section>
+
+  <section class="s s-light pad" id="form">
+    <div class="bg" aria-hidden="true"></div>
+    <div class="shell form-grid">
+
+      <div class="steps">
+        <div class="step fade">
+          <h3 data-c="propose.start.who-you-are" class="display sm">Who you are</h3>
+          <p data-c="propose.who-you-are.name-email-and">Name, email, and your current site if you have one.</p>
+        </div>
+        <div class="step fade" style="--d:90ms">
+          <h3 data-c="propose.who-you-are.rough-budget" class="display sm">Rough budget</h3>
+          <p data-c="propose.rough-budget.ballpark-is-fine">Ballpark is fine. It shapes what I can suggest.</p>
+        </div>
+        <div class="step fade" style="--d:180ms">
+          <h3 data-c="propose.rough-budget.the-brief" class="display sm">The brief</h3>
+          <p data-c="propose.the-brief.what-you-are">What you are building and what it needs to do.</p>
+        </div>
+      </div>
+
+      <div>
+        <div class="fset">
+          <h2 data-c="propose.the-brief.who-am-i" class="display sm">Who am I speaking with?</h2>
+          <div class="frow">
+            <div class="field"><label for="fName">Your name</label><input type="text" id="fName" required></div>
+            <div class="field"><label for="fEmail">Your email</label><input type="email" id="fEmail" required></div>
+          </div>
+          <div class="field"><label for="fSite">Current website, if any</label><input type="text" id="fSite"></div>
+        </div>
+
+        <div class="fset">
+          <h2 data-c="propose.who-am-i-speaking.estimated-budget" class="display sm">Estimated budget</h2>
+          <div class="opts" id="budget">
+            <button type="button" class="opt" data-value="£2,999 to £5,000">&pound;2,999 to &pound;5,000</button>
+            <button type="button" class="opt" data-value="£5,000 to £10,000">&pound;5,000 to &pound;10,000</button>
+            <button type="button" class="opt" data-value="£10,000+">&pound;10,000+</button>
+          </div>
+        </div>
+
+        <div class="fset">
+          <h2 data-c="propose.estimated-budget.the-brief" class="display sm">The brief</h2>
+          <div class="field"><label for="fProject">Project name</label><input type="text" id="fProject" placeholder="Flagship site redesign"></div>
+          <div class="field"><label for="fBrief">Tell me about it</label><textarea id="fBrief" required placeholder="Goals, audience, timeline, and whatever is wrong with the current site"></textarea></div>
+        </div>
+
+        <div class="hp" aria-hidden="true">
+          <label for="fHP">Leave this field empty</label>
+          <input type="text" id="fHP" tabindex="-1" autocomplete="off">
+        </div>
+
+        <div class="submit-row">
+          <button type="button" class="btn" id="send">Send it</button>
+          <span data-c="propose.the-brief.goes-straight-to" class="submit-note">Goes straight to my inbox.</span>
+        </div>
+        <p data-c="propose.the-brief.add-your-name" class="err" id="err">Add your name, email and brief before sending.</p>
+      </div>
+
+    </div>
+  </section>
+
+</div>
+
+<section class="s pad done" id="done">
+    <div class="bg" aria-hidden="true"></div>
+  <div class="shell">
+    <h2 data-c="propose.the-brief.sent-nice-one" class="display big">Sent. Nice one.</h2>
+    <p data-c="propose.sent-nice-one.it-is-with" class="lede" id="doneNote" style="margin:20px auto 32px">It is with me.</p>
+    <a href="/" class="btn">Back to home</a>
+  </div>
+</section>
+
+<footer class="site-foot">
+  <div class="shell">
+    <div class="foot-top">
+      <a class="foot-mark" href="/" aria-label="21 Portfolios, home">
+        <img src="yd-mark.webp" alt="" width="617" height="367">
+      </a>
+      <div class="foot-nav">
+        <div class="foot-col">
+          <h4 data-c="site.foot.site">Site</h4>
+          <a href="/">Home</a>
+          <a href="/work">Work</a>
+          <a href="/pricing">Pricing</a>
+          <a href="/faq">Questions</a>
+          <a href="/propose">Start a project</a>
+        </div>
+        <div class="foot-col">
+          <h4 data-c="site.foot.contact">Contact</h4>
+          <a href="mailto:yahyadeeni1@gmail.com">yahyadeeni1@gmail.com</a>
+          <a href="tel:+447341106344">+44 7341 106344</a>
+        </div>
+      </div>
+    </div>
+    <div class="foot-bottom">
+      <span>&copy; 21 Portfolios, <span data-year>2026</span>. All rights reserved.</span>
+      <span><a href="/privacy">Privacy</a> &middot; <a href="/terms">Terms</a> &middot; <a href="/sitemap">Sitemap</a> &middot; <a href="/admin" rel="nofollow">Admin</a></span>
+    </div>
+  </div>
+</footer>
+</main>
+
+<div class="sheet" id="sheet">
+  <div class="sheet-card">
+    <h3 data-c="propose.sent-nice-one.send-your-brief" class="display sm" id="sheetTitle">Send your brief</h3>
+    <p data-c="propose.send-your-brief.pick-how-you" id="sheetNote">Pick how you want to deliver it.</p>
+    <button class="sheet-opt" id="viaMail">Your email app</button>
+    <button class="sheet-opt" id="viaGmail">Gmail on the web</button>
+    <button class="sheet-opt" id="viaCopy">Copy it to the clipboard</button>
+    <button class="sheet-cancel" id="viaCancel">Cancel</button>
+  </div>
+</div>
+
+<script src="assets/lenis.min.js"></script>
+<script src="assets/site.js"></script>
+<script src="assets/content.js"></script>
+<script>
+/* Where the brief goes ------------------------------------------------------
+   /api/send runs on Vercel and mails the brief from the Gmail account it is
+   going to. A browser cannot send mail itself, so something server side has
+   to, but it is ours: the host and the mailbox, nothing registered anywhere
+   else. See api/send.js for the two environment variables it needs.
+
+   If it ever fails, the POST below fails cleanly and the visitor is offered
+   the old hand off instead, so no brief is lost. */
+  const FORM_ENDPOINT = '/api/send';
+  const FORM_EXTRA = {};
+
+  const $ = id => document.getElementById(id);
+  const val = id => $(id).value.trim();
+
+  let budget = null;
+  document.querySelectorAll('#budget .opt').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('#budget .opt').forEach(b => b.classList.remove('on'));
+      btn.classList.add('on');
+      budget = btn.dataset.value;
+    });
+  });
+
+  const brief = () => [
+    `Name: ${val('fName')}`,
+    `Email: ${val('fEmail')}`,
+    val('fSite') ? `Current site: ${val('fSite')}` : null,
+    `Budget: ${budget || 'Not specified'}`,
+    val('fProject') ? `Project: ${val('fProject')}` : null,
+    '',
+    'Brief:',
+    val('fBrief')
+  ].filter(l => l !== null).join('\n');
+
+  const subject = () => `New project brief: ${val('fProject') || 'Untitled'}`;
+
+  const sheet = $('sheet'), err = $('err'), send = $('send');
+
+  function showDone(note){
+    sheet.classList.remove('open');
+    $('doneNote').textContent = note;
+    $('live').classList.add('hide');
+    $('done').classList.add('show');
+    scrollTo({ top:0, behavior:'instant' });
+  }
+
+  /* The hand off is the recovery path now, not the normal one, so it says
+     which it is. */
+  function openSheet(failed){
+    $('sheetTitle').textContent = failed ? 'That did not go through' : 'Send your brief';
+    $('sheetNote').textContent = failed
+      ? 'The form could not reach me just then. Send it one of these ways instead so it is not lost.'
+      : 'Pick how you want to deliver it.';
+    sheet.classList.add('open');
+  }
+
+  async function post(){
+    const res = await fetch(FORM_ENDPOINT, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+      body: JSON.stringify({
+        ...FORM_EXTRA,
+        subject: subject(),
+        name: val('fName'),
+        email: val('fEmail'),
+        current_site: val('fSite'),
+        budget: budget || 'Not specified',
+        project: val('fProject'),
+        brief: val('fBrief')
+      })
+    });
+    /* A host with PHP switched off serves the script as a plain file, which
+       is a 200 with the source code in the body. Only an explicit ok counts
+       as sent, otherwise the page would cheerfully confirm a brief that never
+       went anywhere. */
+    let data = null;
+    try { data = await res.json(); } catch (e) { data = null; }
+    if (!res.ok || !data || data.ok !== true) throw new Error('Not sent');
+  }
+
+  send.addEventListener('click', async () => {
+    if (!val('fName') || !val('fEmail') || !val('fBrief')){ err.classList.add('show'); return; }
+    err.classList.remove('show');
+
+    // Anything that fills the off screen field is not a person. Same
+    // confirmation, nothing sent.
+    if (val('fHP')){ showDone('It is with me.'); return; }
+
+    if (!FORM_ENDPOINT){ openSheet(false); return; }
+
+    const label = send.textContent;
+    send.disabled = true;
+    send.textContent = 'Sending';
+    try {
+      await post();
+      showDone('It has landed in my inbox. I read everything that comes in and will get back to you shortly, and if we go ahead you will get a private portal link with your agreement and everything else in it.');
+    } catch (e) {
+      openSheet(true);
+    } finally {
+      send.disabled = false;
+      send.textContent = label;
+    }
+  });
+
+  $('viaCancel').addEventListener('click', () => sheet.classList.remove('open'));
+  addEventListener('keydown', e => { if (e.key === 'Escape') sheet.classList.remove('open'); });
+
+  const handedOff = 'Your mail app should have opened to finish sending. Hit send there and you are in the queue.';
+
+  $('viaMail').addEventListener('click', () => {
+    location.href = `mailto:yahyadeeni1@gmail.com?subject=${encodeURIComponent(subject())}&body=${encodeURIComponent(brief())}`;
+    showDone(handedOff);
+  });
+  $('viaGmail').addEventListener('click', () => {
+    open(`https://mail.google.com/mail/?view=cm&fs=1&to=yahyadeeni1@gmail.com&su=${encodeURIComponent(subject())}&body=${encodeURIComponent(brief())}`, '_blank');
+    showDone('Gmail should have opened in a new tab. Hit send there and you are in the queue.');
+  });
+  $('viaCopy').addEventListener('click', () => {
+    navigator.clipboard.writeText(brief()).catch(() => {});
+    showDone('Copied. Paste it into an email to yahyadeeni1@gmail.com and you are in the queue.');
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,1574 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>21 Portfolios | Client portal</title>
+<meta name="description" content="The working space for a live 21 Portfolios project. Opened with the code sent to you.">
+<!-- Sent to one client at a time, so it stays out of search results and out
+     of the sitemap. Nothing here is secret on its own, but there is no
+     reason for it to be found by anyone it was not sent to. -->
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="favicon-light.png" sizes="any">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="favicon-light.png">
+<link rel="preload" href="assets/fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/site.css">
+<script>/* Arriving through a page transition: mark it before the first frame, so the opening section is placed and the transition is its only entrance, and name a tile-to-case-study trip (site.css, .vt-arrive, case-open, case-close). */addEventListener('pagereveal',function(e){var t=e.viewTransition;if(!t)return;document.documentElement.classList.add('vt-arrive');try{var f=navigation.activation.from,c=/-case-study(\.html)?$/,l=/^\/(index(\.html)?|home|work(\.html)?)?$/,h=location.pathname;f=f&&new URL(f.url).pathname;if(f&&c.test(h)&&l.test(f))t.types.add('case-open');else if(f&&c.test(f)&&l.test(h)&&(navigation.activation.navigationType==='traverse'||/^\/work/.test(h)))t.types.add('case-close')}catch(x){}});</script>
+<style>
+  /* ---- the gate ---------------------------------------------------------
+     The page holds nothing until a code has opened it, so this is what a
+     stranger sees, and it is all they see. */
+  .gate{
+    position:fixed; inset:0; z-index:300; display:grid; place-items:center;
+    padding:var(--gutter); background:var(--ink);
+    transition:opacity .5s var(--ease);
+  }
+  .gate.gone{ opacity:0; pointer-events:none; }
+  .gate-card{ width:100%; max-width:420px; }
+  .gate-card h1{ font-size:clamp(2rem,5vw,3.2rem); margin-bottom:18px; }
+  .gate-card p{ color:var(--dim); margin-bottom:30px; }
+  .code-row{ display:flex; gap:14px; align-items:flex-end; flex-wrap:wrap; }
+  .code-row .field{ flex:1 1 200px; margin-bottom:0; }
+  .gate-note{ margin-top:26px; font-size:0.88rem; color:var(--dim); }
+  .gate-note a{ color:var(--red); }
+
+  /* ---- the frame --------------------------------------------------------
+     The step rail is sticky, so anything scrolled to lands underneath it
+     unless the scroll stops short by its height. 125px at every width the
+     site supports, measured rather than guessed, with a little over. */
+  html{ scroll-padding-top:140px; }
+  .p-head{
+    position:sticky; top:0; z-index:40; background:var(--ink);
+    border-bottom:1px solid var(--rule);
+  }
+  .p-head-in{
+    display:flex; align-items:center; justify-content:space-between;
+    gap:20px; padding:18px 0; flex-wrap:wrap;
+  }
+  .p-who{ display:flex; align-items:baseline; gap:14px; flex-wrap:wrap; }
+  .p-who b{ font-family:var(--display); font-weight:800; text-transform:uppercase; letter-spacing:0.01em; }
+  .p-who span{ font-size:0.88rem; color:var(--dim); }
+
+  /* The steps. Not numbered: they are named, and the one you are on is the
+     one in red. A number in front of a name says nothing the order does not
+     already say. */
+  .steps{ display:flex; gap:clamp(14px,2.4vw,34px); overflow-x:auto; padding-bottom:2px; scrollbar-width:none; }
+  .steps::-webkit-scrollbar{ display:none; }
+  .step-btn{
+    position:relative; white-space:nowrap; padding:14px 0 16px;
+    font-family:var(--display); font-weight:700; font-size:0.82rem;
+    letter-spacing:0.06em; text-transform:uppercase; color:var(--dim);
+    transition:color .3s ease;
+  }
+  .step-btn::after{
+    content:''; position:absolute; left:0; right:0; bottom:0; height:2px;
+    background:var(--red); transform:scaleX(0); transform-origin:left;
+    transition:transform .45s var(--ease);
+  }
+  .step-btn:hover:not([disabled]){ color:var(--fg); }
+  .step-btn.on{ color:var(--fg); }
+  .step-btn.on::after{ transform:scaleX(1); }
+  .step-btn[disabled]{ opacity:.38; cursor:not-allowed; }
+  .step-btn .lock{ font-size:0.72em; opacity:.7; margin-left:6px; }
+  .step-btn.done .tick{ color:var(--red); margin-left:6px; }
+
+  .panel{ display:none; }
+  .panel.on{ display:block; animation:panelIn .5s var(--ease) both; }
+  @keyframes panelIn{ from{ opacity:0; transform:translateY(14px); } to{ opacity:1; transform:none; } }
+  html.paused .panel.on{ animation:none; }
+  @media (prefers-reduced-motion:reduce){ .panel.on{ animation:none; } }
+
+  .p-title{ margin-bottom:18px; }
+  .p-lede{ color:var(--dim); max-width:56ch; margin-bottom:clamp(30px,4vw,48px); line-height:1.65; }
+
+  /* ---- cards and rows --------------------------------------------------- */
+  .cards{ display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:clamp(12px,1.4vw,20px); }
+  .card{
+    border:1px solid var(--rule); border-radius:16px;
+    padding:clamp(18px,2vw,26px); background:color-mix(in srgb, currentColor 4%, transparent);
+  }
+  .card h3{ font-family:var(--display); font-weight:800; text-transform:uppercase; font-size:0.86rem; letter-spacing:0.04em; margin-bottom:12px; }
+  .card p, .card li{ font-size:0.95rem; color:var(--dim); line-height:1.62; }
+  .card ul{ list-style:none; }
+  .card li{ padding-left:18px; position:relative; margin-bottom:8px; }
+  .card li::before{ content:''; position:absolute; left:0; top:0.62em; width:7px; height:1px; background:var(--red); }
+  .card li.no::before{ background:var(--rule); }
+
+  .kv{ display:grid; gap:2px; }
+  .kv div{ display:flex; justify-content:space-between; gap:18px; padding:12px 0; border-bottom:1px solid var(--rule); }
+  .kv div:last-child{ border-bottom:0; }
+  .kv dt, .kv .k{ color:var(--dim); font-size:0.92rem; }
+  .kv dd, .kv .v{ font-weight:600; text-align:right; }
+  .kv .v.red{ color:var(--red); }
+
+  .clause{ margin-bottom:clamp(30px,3.6vw,46px); max-width:76ch; }
+  .clause h3{
+    font-family:var(--display); font-weight:800; text-transform:uppercase;
+    font-size:clamp(1.05rem,1.8vw,1.35rem); letter-spacing:-0.01em; margin-bottom:14px;
+  }
+  .clause p{ color:var(--dim); line-height:1.75; margin-bottom:14px; }
+  .clause p:last-child{ margin-bottom:0; }
+  .clause strong{ color:var(--fg); font-weight:600; }
+
+  /* ---- the signature ---------------------------------------------------- */
+  .sign{ display:grid; grid-template-columns:1fr 1fr; gap:clamp(18px,2.4vw,34px); align-items:start; }
+  @media (max-width:720px){ .sign{ grid-template-columns:1fr; } }
+  .sign-label{ font-size:0.72rem; letter-spacing:0.12em; text-transform:uppercase; color:var(--dim); margin-bottom:10px; }
+  .sig-pad{
+    position:relative; border:1px solid var(--rule); border-radius:12px;
+    background:color-mix(in srgb, currentColor 6%, transparent); overflow:hidden;
+    transition:border-color .25s ease;
+  }
+  .sig-pad.drawn{ border-color:var(--red); }
+  .sig-pad canvas{ display:block; width:100%; height:110px; touch-action:none; cursor:crosshair; }
+  /* The pad is white, because that is what gets attached to the email, so
+     the hint on top of it has to be dark rather than the section's cream. */
+  .sig-hint{
+    position:absolute; inset:0; display:grid; place-items:center; pointer-events:none;
+    font-size:0.86rem; color:rgba(10,8,7,.4); transition:opacity .25s ease;
+  }
+  .sig-pad.drawn .sig-hint{ opacity:0; }
+  .sig-foot{ display:flex; justify-content:space-between; align-items:center; gap:14px; margin-top:10px; flex-wrap:wrap; }
+  .sig-foot button{ font-size:0.84rem; color:var(--dim); text-decoration:underline; text-underline-offset:3px; }
+  .sig-foot button:hover{ color:var(--red); }
+  .sig-name{ font-size:0.86rem; color:var(--dim); }
+  .sig-mine{ display:grid; place-items:center; height:110px; border:1px solid var(--rule); border-radius:12px; }
+  .sig-mine img{ height:64px; width:auto; opacity:.85; }
+
+  /* ---- forms ------------------------------------------------------------ */
+  .field{ margin-bottom:22px; }
+  .field label{ display:block; font-size:0.72rem; letter-spacing:0.12em; text-transform:uppercase; color:var(--dim); margin-bottom:10px; }
+  .field input,.field textarea{
+    width:100%; padding:10px 2px 12px; border:none; border-bottom:1px solid var(--rule);
+    font-family:var(--body); font-size:1.02rem; color:var(--fg); background:transparent; border-radius:0;
+    transition:border-color .25s ease;
+  }
+  .field input:focus,.field textarea:focus{ outline:none; border-color:var(--red); }
+  .field input::placeholder,.field textarea::placeholder{ color:var(--dim); opacity:.7; }
+  .field textarea{ min-height:120px; resize:vertical; }
+  .field .hint{ font-size:0.82rem; color:var(--dim); margin-top:8px; }
+  .frow{ display:grid; grid-template-columns:1fr 1fr; gap:22px; }
+  @media (max-width:560px){ .frow{ grid-template-columns:1fr; } }
+  .hp{ position:absolute; left:-9999px; width:1px; height:1px; overflow:hidden; }
+
+  .act{ display:flex; align-items:center; gap:22px; flex-wrap:wrap; margin-top:clamp(26px,3vw,40px); }
+  .act .note{ font-size:0.88rem; color:var(--dim); max-width:38ch; }
+  .msg{ font-size:0.92rem; margin-top:16px; display:none; }
+  .msg.show{ display:block; }
+  .msg.bad{ color:var(--red); }
+  .msg.good{ color:var(--fg); }
+
+  /* ---- progress --------------------------------------------------------- */
+  .bar{ height:2px; background:var(--rule); border-radius:2px; overflow:hidden; margin:10px 0 0; }
+  .bar i{ display:block; height:100%; width:0; background:var(--red); transition:width .7s var(--ease); }
+  .track{ display:grid; gap:2px; margin-top:clamp(24px,3vw,36px); }
+  .track-row{
+    display:flex; align-items:center; justify-content:space-between; gap:18px;
+    padding:16px 0; border-bottom:1px solid var(--rule);
+  }
+  .track-row:last-child{ border-bottom:0; }
+  .track-row b{ font-family:var(--display); font-weight:700; text-transform:uppercase; font-size:0.88rem; letter-spacing:0.02em; }
+  .track-row p{ font-size:0.88rem; color:var(--dim); margin-top:4px; }
+  .tag{ font-size:0.7rem; letter-spacing:0.12em; text-transform:uppercase; color:var(--dim); white-space:nowrap; }
+  .split{ display:grid; grid-template-columns:1fr 1fr; gap:clamp(24px,3.4vw,52px); align-items:start; }
+  @media (max-width:820px){ .split{ grid-template-columns:1fr; } }
+  .track-head{
+    font-family:var(--display); font-weight:800; text-transform:uppercase;
+    font-size:0.76rem; letter-spacing:0.12em; color:var(--dim);
+    padding-bottom:10px; border-bottom:1px solid var(--rule);
+  }
+  .stage-note{
+    margin-top:20px; padding:16px 18px; border-left:2px solid var(--red);
+    font-size:0.95rem; line-height:1.6;
+  }
+  .stage-when{ margin-top:10px; font-size:0.8rem; letter-spacing:0.1em; text-transform:uppercase; color:var(--dim); }
+  .tag.now{ color:var(--fg); }
+  .tag.done{ color:var(--red); }
+
+  .done-note{
+    border:1px solid var(--red); border-radius:14px; padding:clamp(16px,1.8vw,22px);
+    display:flex; align-items:center; gap:14px; font-size:0.95rem;
+  }
+  .done-note svg{ flex:none; color:var(--red); }
+
+  /* ---- maintenance ------------------------------------------------------
+     The same plan as the pricing page, in the same shape: a ruled list, the
+     price in the display face, the card outlined in red. */
+  .plans{ display:grid; grid-template-columns:1fr 1fr; gap:clamp(16px,2.4vw,28px); }
+  @media (max-width:820px){ .plans{ grid-template-columns:1fr; } }
+  .plan-card{
+    border:1px solid var(--rule); border-radius:18px;
+    padding:clamp(22px,2.8vw,36px); display:flex; flex-direction:column;
+  }
+  .plan-card.hot{ border-color:var(--red); }
+  .plan-card h3{ font-family:var(--display); font-weight:800; text-transform:uppercase; font-size:clamp(1.4rem,2.4vw,1.9rem); letter-spacing:-0.01em; line-height:1; }
+  .plan-desc{ color:var(--dim); margin-top:10px; line-height:1.55; }
+  .plan-price{ font-family:var(--display); font-weight:800; font-size:clamp(2rem,4vw,2.9rem); line-height:0.9; margin:clamp(18px,2.4vw,26px) 0; }
+  .plan-price span{ font-family:var(--body); font-size:0.9rem; font-weight:500; color:var(--dim); }
+  .plan-card ul{ list-style:none; margin-bottom:24px; }
+  .plan-card li{ padding:11px 0; border-top:1px solid var(--rule); color:var(--dim); font-size:0.94rem; line-height:1.55; display:flex; gap:12px; align-items:flex-start; }
+  .plan-card li::before{ content:''; flex:none; width:7px; height:7px; margin-top:7px; border-radius:50%; background:var(--red); }
+  .plan-card .btn{ margin-top:auto; justify-content:center; }
+  /* One plan, so one wide card: the name and price on the left, what is in
+     it on the right, down to a single column on a phone. */
+  .plan-one{ display:grid; grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr); gap:clamp(24px,4vw,56px); align-items:start; }
+  .plan-one .plan-top{ display:flex; flex-direction:column; }
+  .plan-one .plan-top .btn{ margin-top:6px; align-self:flex-start; }
+  .plan-one ul{ margin-bottom:0; }
+  .plan-one li:first-child{ border-top:0; padding-top:0; }
+  @media (max-width:820px){
+    .plan-one{ grid-template-columns:1fr; }
+    .plan-one .plan-top .btn{ align-self:stretch; }
+    .plan-one li:first-child{ border-top:1px solid var(--rule); padding-top:11px; }
+  }
+  .plan-keys{ margin-top:clamp(28px,3.4vw,44px); margin-bottom:0; max-width:76ch; }
+  .plan-card .btn[disabled]{ opacity:.4; cursor:not-allowed; }
+  .plan-gate{
+    margin-top:clamp(20px,2.6vw,28px); padding:16px 18px; border-left:2px solid var(--red);
+    font-size:0.95rem; line-height:1.6;
+  }
+  .plan-small{ margin-top:clamp(24px,3vw,36px); display:grid; gap:8px; color:var(--dim); font-size:0.9rem; line-height:1.6; max-width:70ch; }
+  .plan-small a{ color:var(--fg); }
+
+  .plan-now{ border:1px solid var(--red); border-radius:18px; padding:clamp(22px,2.8vw,36px); max-width:640px; }
+  .plan-now-head{ display:flex; justify-content:space-between; align-items:baseline; gap:16px; flex-wrap:wrap; margin-bottom:10px; }
+  .plan-now-head b{ font-family:var(--display); font-weight:800; text-transform:uppercase; font-size:clamp(1.4rem,2.4vw,1.9rem); line-height:1; }
+  .plan-now .tag{ font-size:0.74rem; }
+  .plan-now .tag.bad{ color:var(--red); }
+  .plan-now .act{ margin-top:clamp(20px,2.6vw,30px); }
+  .plan-now + .plan-pick{ margin-top:clamp(40px,5vw,64px); }
+
+  /* Printing the agreement should give you the agreement, not all five steps
+     with their forms. Whatever is open is what prints, on paper rather than
+     ink, with the furniture that only makes sense on screen taken out. */
+  @media print{
+    .p-head, .gate, .act, .msg, .motion-btn, .grain, .site-foot, .sig-foot button{ display:none !important; }
+    .panel{ display:none !important; }
+    .panel.on{ display:block !important; animation:none; }
+    body, .s{ background:#fff !important; color:#0A0807 !important; }
+    .bg{ display:none !important; }
+    .p-lede, .clause p, .card p, .kv .k, .sig-name{ color:#3a3330 !important; }
+    /* The emphasis is cream on screen, which is nothing on paper. */
+    .clause strong, .card h3, .clause h3, .kv .v{ color:#0A0807 !important; }
+    .field input, .field textarea{ color:#0A0807 !important; border-color:#c9c1b7 !important; }
+    .sign-label, .field label{ color:#6b625c !important; }
+    .kv .v.red, .p-title{ color:#0A0807 !important; }
+    .card, .clause, .sig-pad, .sig-mine{ border-color:#c9c1b7 !important; background:none !important; }
+    .kv div{ border-color:#c9c1b7 !important; }
+    .clause{ break-inside:avoid; }
+    .sign{ break-inside:avoid; }
+    .sig-mine img{ filter:invert(1); }
+  }
+</style>
+</head>
+<body>
+
+<div class="grain" aria-hidden="true"></div>
+
+<!-- ---- the gate ---------------------------------------------------------
+     Nothing about the project is in this file. The code is posted to
+     /api/portal, which looks it up and sends back that project and nothing
+     else. A stranger with the URL gets this screen and no further. -->
+<div class="gate" id="gate">
+  <div class="gate-card">
+    <h1 data-c="portal.top.client-portal" class="display">Client portal</h1>
+    <p data-c="portal.client-portal.enter-the-code">Enter the code from the email I sent you. It opens your project and nothing else.</p>
+    <div class="code-row">
+      <div class="field">
+        <label for="code">Your code</label>
+        <input id="code" type="text" autocomplete="off" autocapitalize="characters"
+               spellcheck="false" placeholder="ABCD-1234" enterkeyhint="go">
+      </div>
+      <button class="btn" id="openBtn" type="button">Open</button>
+    </div>
+    <p class="msg bad" id="gateMsg"></p>
+    <p class="gate-note">
+      Lost the code? Email <a href="mailto:yahyadeeni1@gmail.com">yahyadeeni1@gmail.com</a>
+      or call <a href="tel:+447341106344">+44 7341 106344</a> and I will send it again.
+    </p>
+  </div>
+</div>
+
+<main id="app" hidden>
+
+  <header class="p-head">
+    <div class="shell">
+      <div class="p-head-in">
+        <div class="p-who">
+          <b data-c="portal.client-portal.your-project" data-client>Your project</b>
+          <span data-c="portal.client-portal.website" data-project>Website</span>
+        </div>
+        <a href="/" class="btn-line" style="font-size:0.8rem">21 Portfolios</a>
+      </div>
+      <nav class="steps" id="steps" aria-label="Project steps">
+        <button class="step-btn on" data-step="how" type="button">How this works</button>
+        <button class="step-btn" data-step="agreement" type="button" disabled>The agreement<span data-c="portal.client-portal.locked" class="lock">Locked</span></button>
+        <button class="step-btn" data-step="assets" type="button" disabled>What I need<span data-c="portal.client-portal.locked-2" class="lock">Locked</span></button>
+        <button class="step-btn" data-step="deposit" type="button" disabled>The deposit<span data-c="portal.client-portal.locked-3" class="lock">Locked</span></button>
+        <button class="step-btn" data-step="build" type="button" disabled>The build<span data-c="portal.client-portal.locked-4" class="lock">Locked</span></button>
+        <button class="step-btn" data-step="maintenance" type="button" disabled>Maintenance<span data-c="portal.client-portal.locked-5" class="lock">Locked</span></button>
+      </nav>
+      <div class="bar"><i id="barFill"></i></div>
+    </div>
+  </header>
+
+  <section class="s pad" style="padding-top:clamp(40px,5vw,70px)">
+    <div class="bg" aria-hidden="true"></div>
+    <div class="shell">
+
+      <!-- ================= HOW THIS WORKS ================= -->
+      <div class="panel on" data-panel="how">
+        <h2 data-c="portal.client-portal.how-this-works" class="display mid p-title">How this works</h2>
+        <p data-c="portal.how-this-works.five-steps-in" class="p-lede">
+          Five steps, in order, and you can see all of them from the start. Each one
+          unlocks when the one before it is done, so nothing is waiting on you that
+          you do not know about. Everything you send from here comes straight to my
+          inbox. There is no third party in the middle, apart from Stripe if you take a
+          plan, and no account to make. After launch there is a sixth step, if you want
+          it: a plan that looks after the site.
+        </p>
+
+        <div class="cards">
+          <div class="card">
+            <h3 data-c="portal.how-this-works.the-agreement">The agreement</h3>
+            <p data-c="portal.the-agreement.the-same-terms">The same terms published on the site, filled in with your figures. Read it, sign it in the box, and it comes to me with a copy of your signature.</p>
+          </div>
+          <div class="card">
+            <h3 data-c="portal.the-agreement.what-i-need">What I need</h3>
+            <p data-c="portal.what-i-need.copy-images-logins">Copy, images, brand files, answers, and access to the accounts the site connects to. The thirty working day clock starts when the deposit clears or when this arrives, whichever is later.</p>
+          </div>
+          <div class="card">
+            <h3 data-c="portal.what-i-need.the-deposit">The deposit</h3>
+            <p data-c="portal.the-deposit.half-up-front">Half up front, before work starts. I send an invoice, you pay it, and you tell me here once it has gone out. A receipt follows once it lands.</p>
+          </div>
+          <div class="card">
+            <h3 data-c="portal.the-deposit.the-build">The build</h3>
+            <p data-c="portal.the-build.where-the-project">Where the project is up to, what is next, and where to send feedback. The balance is due on completion, before the site goes live on your domain.</p>
+          </div>
+          <div class="card">
+            <h3 data-c="portal.how-this-works.maintenance">Maintenance</h3>
+            <p data-c="portal.how-this-works.optional-once-the">Optional, once the site is live. Your own admin panel to change it whenever you like, with me behind it. Started and stopped from here, by card.</p>
+          </div>
+        </div>
+
+        <div class="act">
+          <button class="btn" type="button" data-advance="how">Start</button>
+          <span data-c="portal.the-build.this-only-unlocks" class="note">This only unlocks the next step. Nothing is sent yet.</span>
+        </div>
+      </div>
+
+      <!-- ================= THE AGREEMENT ================= -->
+      <div class="panel" data-panel="agreement">
+        <h2 data-c="portal.the-build.the-agreement" class="display mid p-title">The agreement</h2>
+        <p class="p-lede">
+          This is the same agreement as the <a href="/terms" class="btn-line" style="font-size:0.9rem">terms</a>
+          on the site, with your project's figures in it. Nothing here contradicts that page.
+          If it ever does, the page wins and you should tell me.
+        </p>
+
+        <div class="cards" style="margin-bottom:clamp(34px,4vw,54px)">
+          <div class="card">
+            <h3 data-c="portal.the-agreement.this-project">This project</h3>
+            <div class="kv">
+              <div><span data-c="portal.this-project.client" class="k">Client</span><span data-c="portal.this-project.your-project" class="v" data-client>Your project</span></div>
+              <div><span data-c="portal.this-project.work" class="k">Work</span><span data-c="portal.this-project.website" class="v" data-project>Website</span></div>
+              <div><span data-c="portal.this-project.start" class="k">Start</span><span data-c="portal.this-project.to-be-agreed" class="v" data-start>To be agreed</span></div>
+              <div><span data-c="portal.this-project.ready-to-launch" class="k">Ready to launch by</span><span data-c="portal.this-project.to-be-agreed-2" class="v red" data-launch>To be agreed</span></div>
+            </div>
+          </div>
+          <div class="card">
+            <h3 data-c="portal.this-project.the-money">The money</h3>
+            <div class="kv">
+              <div><span data-c="portal.the-money.total-fixed" class="k">Total, fixed</span><span data-c="portal.the-money.mdash" class="v" data-fee>&mdash;</span></div>
+              <div><span data-c="portal.the-money.on-acceptance-before" class="k">On acceptance, before work starts</span><span data-c="portal.the-money.mdash-2" class="v red" data-deposit>&mdash;</span></div>
+              <div><span data-c="portal.the-money.on-completion-before" class="k">On completion, before launch</span><span data-c="portal.the-money.mdash-3" class="v" data-balance>&mdash;</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="clause">
+          <h3 data-c="portal.the-money.what-you-get">What you get</h3>
+          <p data-c="portal.what-you-get.design-build-and">
+            Design, build and launch of the work described above: the layouts, the markup,
+            the styles, the interactions, and the copy where I am writing it. Anything
+            outside that scope is quoted separately in writing before it starts. Nothing
+            reaches an invoice that you have not agreed to first.
+          </p>
+          <p data-c="portal.what-you-get.not-included-unless">
+            Not included unless the quote says so: domain registration, hosting fees,
+            stock imagery, paid fonts, and post launch maintenance. Those are third party
+            costs and they stay yours.
+          </p>
+        </div>
+
+        <div class="clause">
+          <h3 data-c="portal.what-you-get.timing-and-what">Timing, and what happens if I am late</h3>
+          <p>
+            <strong data-c="portal.timing-and-what-happens.thirty-working-days">Thirty working days</strong>, roughly six weeks, from ready to launch.
+            The clock starts at the later of the deposit clearing or the day I have
+            everything I need from you. It pauses while I am waiting on you and never
+            pauses for my own delays.
+          </p>
+          <p>
+            If I miss it through my own fault you take <strong data-c="portal.timing-and-what-happens.ten-percent-off">ten percent off the final
+            price</strong>. Once per project, off the closing invoice.
+          </p>
+        </div>
+
+        <div class="clause">
+          <h3 data-c="portal.timing-and-what-happens.paying">Paying</h3>
+          <p data-c="portal.paying.fifty-percent-on">
+            Fifty percent on acceptance of this agreement, before work starts. Fifty
+            percent on completion, before the site goes live on your domain. Invoices are
+            due within fourteen days. Everything is in pounds sterling.
+          </p>
+          <p data-c="portal.paying.the-deposit-goes">
+            The deposit goes straight to me and covers the work it pays for. It is not
+            held by anyone else and it is not refundable, which is the other side of
+            it being what starts the work.
+          </p>
+        </div>
+
+        <div class="clause">
+          <h3 data-c="portal.paying.revisions">Revisions</h3>
+          <p>
+            <strong data-c="portal.revisions.three-rounds-at">Three rounds at the design stage and two after build</strong>, which is
+            more than most projects use. A round means one consolidated set of feedback
+            from you, not a stream of individual messages.
+          </p>
+          <p data-c="portal.revisions.further-rounds-or">
+            Further rounds, or changes that alter the agreed scope rather than refine it,
+            are one hundred pounds an hour, quoted before the work happens rather than
+            after.
+          </p>
+        </div>
+
+        <div class="clause">
+          <h3 data-c="portal.revisions.who-owns-it">Who owns it</h3>
+          <p data-c="portal.who-owns-it.on-final-payment">
+            On final payment you own the finished site: the design, the markup, the styles
+            and the content produced for you. It is yours to host, edit and move wherever
+            you like, and you are never locked to me afterwards. Until final payment
+            clears, the work remains mine.
+          </p>
+          <p data-c="portal.who-owns-it.i-keep-ownership">
+            I keep ownership of tools and components I built before or outside your project
+            and reused in it, and you get a permanent licence to use those as part of your
+            site. Anything you supplied stays yours throughout.
+          </p>
+          <p data-c="portal.who-owns-it.i-may-show">
+            I may show the finished work in my portfolio, with a link to your live site.
+            Say the word and I will not. No credentials or commercially sensitive detail
+            ever appear.
+          </p>
+        </div>
+
+        <div class="clause">
+          <h3 data-c="portal.who-owns-it.stopping">Stopping</h3>
+          <p data-c="portal.stopping.you-can-stop">
+            You can stop at any point. The deposit covers work already done, anything
+            finished beyond it is invoiced at the hourly rate, and you keep everything you
+            have paid for. If a project goes quiet on your side for more than sixty days I
+            will treat it as paused, invoice for work completed, and requote if you want to
+            restart later.
+          </p>
+          <p data-c="portal.stopping.after-launch-genuine">
+            After launch, genuine faults in what I built are fixed free for thirty calendar
+            days. That covers things not working as agreed, not new features or content
+            changes.
+          </p>
+        </div>
+
+        <div class="clause">
+          <h3 data-c="portal.stopping.signing">Signing</h3>
+          <p data-c="portal.signing.draw-your-signature">
+            Draw your signature below and press send. You get your own copy by email
+            within the minute, with the full terms and your signature attached, and an
+            identical one comes to me. Those two emails are the record. It is an agreement
+            between the two of us, not a document registered or witnessed anywhere else,
+            and this portal does not pretend otherwise.
+          </p>
+        </div>
+
+        <div class="sign">
+          <div>
+            <div class="sign-label">Your signature</div>
+            <div class="sig-pad" id="sigPad">
+              <canvas id="sigCanvas" aria-label="Signature pad, draw with the mouse or your finger"></canvas>
+              <div class="sig-hint">Draw here</div>
+            </div>
+            <div class="sig-foot">
+              <span data-c="portal.signing.your-project" class="sig-name" data-client>Your project</span>
+              <button type="button" id="sigClear">Clear</button>
+            </div>
+            <div class="field" style="margin-top:22px">
+              <label for="signName">Your full name</label>
+              <input id="signName" type="text" autocomplete="name" placeholder="Who is signing">
+            </div>
+            <div class="field">
+              <label for="signEmail">Your email</label>
+              <input id="signEmail" type="email" autocomplete="email" placeholder="So I can reply to the right place">
+            </div>
+          </div>
+          <div>
+            <div class="sign-label">Mine</div>
+            <div class="sig-mine"><img data-c-src="portal.signing.image" src="yd-mark.webp" alt="Yahya Deeni" width="617" height="367"></div>
+            <div class="sig-foot">
+              <span data-c="portal.signing.21-portfolios-scotland" class="sig-name">21 Portfolios, Scotland</span>
+              <span data-c="portal.signing.mdash" class="sig-name" data-today>&mdash;</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="hp"><label>Company<input type="text" id="hpAgreement" tabindex="-1" autocomplete="off"></label></div>
+
+        <div class="act">
+          <button class="btn" type="button" data-send="agreement">Sign and send</button>
+          <span data-c="portal.signing.comes-to-my" class="note">Your copy comes straight back to you by email, signature and all, and mine comes to my inbox. You will get a reply the same day.</span>
+        </div>
+        <p class="msg" data-msg="agreement"></p>
+      </div>
+
+      <!-- ================= WHAT I NEED ================= -->
+      <div class="panel" data-panel="assets">
+        <h2 data-c="portal.signing.what-i-need" class="display mid p-title">What I need from you</h2>
+        <p data-c="portal.what-i-need-from.projects-stall-on" class="p-lede">
+          Projects stall on missing material more than anything else. Send what you have,
+          say what is coming, and the clock will not start against you for something you
+          did not know I was waiting on.
+        </p>
+
+        <div class="frow">
+          <div class="field">
+            <label for="aDomain">Your domain</label>
+            <input id="aDomain" type="text" placeholder="example.co.uk">
+            <p data-c="portal.what-i-need-from.even-if-you" class="hint">Even if you have not bought it yet, tell me what you are thinking.</p>
+          </div>
+          <div class="field">
+            <label for="aFiles">Where the files are</label>
+            <input id="aFiles" type="text" placeholder="A Drive or Dropbox link">
+            <p data-c="portal.what-i-need-from.logo-files-photography" class="hint">Logo files, photography, brand guidelines, copy documents.</p>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="aAccess">Accounts the site connects to</label>
+          <textarea id="aAccess" placeholder="Where the domain is registered, and anything the site will take payments or donations through, send emails from, or pull in: Stripe, an email account, Google Analytics, a booking or newsletter service."></textarea>
+          <p data-c="portal.what-i-need-from.tell-me-who" class="hint">Payments, donations and automatic emails are set up on accounts in your name, so the money and the mail stay yours, and I will need access to each one. Name them here and say who holds the login. <strong>Never type a password, key or secret into this page:</strong> it arrives as a plain email. I will ask you to add me as a team member, or send you a one time secure link.</p>
+        </div>
+
+        <div class="field">
+          <label for="aRefs">Sites you like, and why</label>
+          <textarea id="aRefs" placeholder="Two or three links is plenty. What you like about them matters more than how many."></textarea>
+        </div>
+
+        <div class="field">
+          <label for="aGoal">What the site has to do</label>
+          <textarea id="aGoal" placeholder="Take bookings, sell something, get the phone ringing, be findable. The one thing it fails without."></textarea>
+        </div>
+
+        <div class="field">
+          <label for="aNotes">Anything else</label>
+          <textarea id="aNotes" placeholder="Deadlines, people who need to approve things, things that went wrong last time."></textarea>
+        </div>
+
+        <div class="hp"><label>Company<input type="text" id="hpAssets" tabindex="-1" autocomplete="off"></label></div>
+
+        <div class="act">
+          <button class="btn" type="button" data-send="assets">Send this to Yahya</button>
+          <span data-c="portal.what-i-need-from.send-it-half" class="note">Send it half finished if you like. You can send it again once the rest arrives.</span>
+        </div>
+        <p class="msg" data-msg="assets"></p>
+      </div>
+
+      <!-- ================= THE DEPOSIT ================= -->
+      <div class="panel" data-panel="deposit">
+        <h2 data-c="portal.what-i-need-from.the-deposit" class="display mid p-title">The deposit</h2>
+        <p data-c="portal.the-deposit.half-the-total" class="p-lede">
+          Half the total, before work starts. This is the step that starts the thirty
+          working day clock, along with your answers above.
+        </p>
+
+        <div class="cards" style="margin-bottom:clamp(30px,3.6vw,46px)">
+          <div class="card">
+            <h3 data-c="portal.the-deposit.due-now">Due now</h3>
+            <div class="kv">
+              <div><span data-c="portal.due-now.total-fixed" class="k">Total, fixed</span><span data-c="portal.due-now.mdash" class="v" data-fee>&mdash;</span></div>
+              <div><span data-c="portal.due-now.due-now" class="k">Due now</span><span data-c="portal.due-now.mdash-2" class="v red" data-deposit>&mdash;</span></div>
+              <div><span data-c="portal.due-now.due-on-completion" class="k">Due on completion</span><span data-c="portal.due-now.mdash-3" class="v" data-balance>&mdash;</span></div>
+            </div>
+          </div>
+          <div class="card">
+            <h3 data-c="portal.due-now.where-to-send">Where to send it</h3>
+            <div id="payBox">
+              <p data-c="portal.where-to-send-it.i-will-email">I will email you an invoice with the payment details on it. Paying against the invoice rather than against a web page is the safer way round, for both of us.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="clause">
+          <h3 data-c="portal.where-to-send-it.before-you-pay">Before you pay anything</h3>
+          <p>
+            Check the account details against the invoice I emailed you, and if anything
+            differs by so much as a digit, <strong data-c="portal.before-you-pay-anything.call-me-before">call me before paying</strong> on
+            +44 7341 106344. I will never email you to say my bank details have changed.
+            Anyone who does is not me.
+          </p>
+          <p>
+            When you set me up as a payee your bank runs a Confirmation of Payee check
+            and shows you the name on the account. It should come back as
+            <strong data-c="portal.before-you-pay-anything.yahya-deeni">Yahya Deeni</strong>. If it says anything else, or your bank says the
+            name does not match, stop and call me.
+          </p>
+        </div>
+
+        <div class="field">
+          <label for="dRef">The reference you used</label>
+          <input id="dRef" type="text" placeholder="So I can match it up">
+        </div>
+        <div class="field">
+          <label for="dWhen">When you sent it</label>
+          <input id="dWhen" type="text" placeholder="Today, or the date it goes out">
+        </div>
+
+        <div class="hp"><label>Company<input type="text" id="hpDeposit" tabindex="-1" autocomplete="off"></label></div>
+
+        <div class="act">
+          <button class="btn" type="button" data-send="deposit">Tell me it is paid</button>
+          <span data-c="portal.before-you-pay-anything.i-will-confirm" class="note">I will confirm as soon as it lands and the clock starts from there.</span>
+        </div>
+        <p class="msg" data-msg="deposit"></p>
+      </div>
+
+      <!-- ================= THE BUILD ================= -->
+      <div class="panel" data-panel="build">
+        <h2 data-c="portal.before-you-pay-anything.the-build" class="display mid p-title">The build</h2>
+        <p data-c="portal.the-build.where-the-project-2" class="p-lede">
+          Where the project is up to. I update this as things move, and you will hear
+          from me directly at each stage rather than having to come and look.
+        </p>
+
+        <!-- Two separate things, kept apart on purpose. The first is what
+             the client has sent, which this page knows because it sent it.
+             The second is where the build has got to, which only I know, so
+             it comes from the project config and the client cannot move it. -->
+        <div class="split">
+          <div>
+            <h3 data-c="portal.the-build.your-side" class="track-head">Your side</h3>
+            <div class="track">
+              <div class="track-row">
+                <div><b data-c="portal.your-side.agreement">Agreement</b><p data-c="portal.your-side.signed-and-with">Signed and with me.</p></div>
+                <span data-c="portal.your-side.waiting" class="tag" data-tag="agreement">Waiting</span>
+              </div>
+              <div class="track-row">
+                <div><b data-c="portal.your-side.your-material">Your material</b><p data-c="portal.your-side.copy-images-access">Copy, images, access, answers.</p></div>
+                <span data-c="portal.your-side.waiting-2" class="tag" data-tag="assets">Waiting</span>
+              </div>
+              <div class="track-row">
+                <div><b data-c="portal.your-side.deposit">Deposit</b><p data-c="portal.your-side.half-up-front">Half up front. The clock starts here.</p></div>
+                <span data-c="portal.your-side.waiting-3" class="tag" data-tag="deposit">Waiting</span>
+              </div>
+              <div class="track-row">
+                <div><b data-c="portal.your-side.feedback">Feedback</b><p data-c="portal.your-side.whenever-you-have">Whenever you have some. Not a gate.</p></div>
+                <span data-c="portal.your-side.waiting-4" class="tag" data-tag="feedback">Waiting</span>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <h3 data-c="portal.your-side.my-side" class="track-head">My side</h3>
+            <div class="track" id="stages">
+              <div class="track-row" data-stage="design">
+                <div><b data-c="portal.my-side.design">Design</b><p data-c="portal.my-side.layouts-and-direction">Layouts and direction, three rounds.</p></div>
+                <span data-c="portal.my-side.to-come" class="tag">To come</span>
+              </div>
+              <div class="track-row" data-stage="build">
+                <div><b data-c="portal.my-side.build">Build</b><p data-c="portal.my-side.markup-styles-the">Markup, styles, the interactions.</p></div>
+                <span data-c="portal.my-side.to-come-2" class="tag">To come</span>
+              </div>
+              <div class="track-row" data-stage="review">
+                <div><b data-c="portal.my-side.review">Review</b><p data-c="portal.my-side.your-last-two">Your last two rounds, on the real thing.</p></div>
+                <span data-c="portal.my-side.to-come-3" class="tag">To come</span>
+              </div>
+              <div class="track-row" data-stage="ready">
+                <div><b data-c="portal.my-side.ready-to-launch">Ready to launch</b><p data-c="portal.my-side.balance-due-before">Balance due before it goes live.</p></div>
+                <span data-c="portal.my-side.to-come-4" class="tag">To come</span>
+              </div>
+              <div class="track-row" data-stage="live">
+                <div><b data-c="portal.my-side.live">Live</b><p data-c="portal.my-side.on-your-domain">On your domain. Faults fixed free for thirty days.</p></div>
+                <span data-c="portal.my-side.to-come-5" class="tag">To come</span>
+              </div>
+            </div>
+            <p class="stage-note" id="stageNote" hidden></p>
+            <p class="stage-when" id="stageWhen" hidden></p>
+          </div>
+        </div>
+
+        <div class="clause" style="margin-top:clamp(40px,5vw,64px)">
+          <h3 data-c="portal.my-side.sending-feedback">Sending feedback</h3>
+          <p data-c="portal.sending-feedback.one-consolidated-set">
+            One consolidated set at a time rather than a stream of messages, and be blunt.
+            Changing direction early costs nothing. Rethinking a layout before it is built
+            is far cheaper than after, so tell me plainly rather than being polite about it.
+          </p>
+        </div>
+
+        <div class="field">
+          <label for="fNotes">Your feedback</label>
+          <textarea id="fNotes" placeholder="What is working, what is not, what needs to change."></textarea>
+        </div>
+
+        <div class="hp"><label>Company<input type="text" id="hpFeedback" tabindex="-1" autocomplete="off"></label></div>
+
+        <div class="act">
+          <button class="btn" type="button" data-send="feedback">Send feedback</button>
+          <span data-c="portal.sending-feedback.or-just-call" class="note">Or just call. +44 7341 106344.</span>
+        </div>
+        <p class="msg" data-msg="feedback"></p>
+
+        <div class="done-note" style="margin-top:clamp(34px,4vw,52px)" id="allDone" hidden>
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"></path></svg>
+          <span data-c="portal.sending-feedback.that-is-everything">That is everything from your side. The rest is mine.</span>
+        </div>
+      </div>
+
+      <!-- ================= MAINTENANCE ================= -->
+      <!-- The plan a client is on, or the two they can choose from. What a
+           plan costs and whether it is running comes from Stripe through the
+           server, never from this page: the buttons only ask the server for
+           a checkout, and the server decides what it is for. -->
+      <div class="panel" data-panel="maintenance">
+        <h2 data-c="portal.maintenance.maintenance" class="display mid p-title">Maintenance</h2>
+        <p data-c="portal.maintenance.once-the-site" class="p-lede">
+          Once the site is live, Partner gives you your own admin panel to change it
+          whenever you like, with me behind it for everything else. It is not a
+          condition of the build, and it is started and stopped from here.
+        </p>
+        <p class="msg" data-msg="plan" style="margin:-10px 0 28px"></p>
+
+        <div class="plan-now" id="planNow" hidden>
+          <div class="plan-now-head">
+            <b id="planName">Your plan</b>
+            <span class="tag" id="planState">Running</span>
+          </div>
+          <dl class="kv" id="planFacts"></dl>
+          <p class="stage-note" id="planNote" hidden></p>
+          <div class="act">
+            <button class="btn" type="button" id="planManage">Manage billing</button>
+            <span data-c="portal.maintenance.your-card-invoices" class="note">Your card, invoices and cancelling, on Stripe's secure page. For anything on the site itself, just email me.</span>
+          </div>
+          <p class="msg" data-msg="manage"></p>
+        </div>
+
+        <div class="plan-pick" id="planPick">
+          <div class="plan-card hot plan-one">
+            <div class="plan-top">
+              <h3 data-c="portal.maintenance.partner">Partner</h3>
+              <p data-c="portal.partner.your-own-admin" class="plan-desc">Your own admin panel, and me behind it.</p>
+              <div class="plan-price">&pound;249<span data-c="portal.partner.a-month"> a month</span></div>
+              <button class="btn" type="button" data-subscribe="partner">Start Partner</button>
+            </div>
+            <ul>
+              <li data-c="portal.partner.your-own-admin-2">Your own admin panel: change any word, image, project, case study or news post whenever you like. Preview it first, undo it after</li>
+              <li data-c="portal.partner.every-enquiry-and">Every enquiry and sign up in one inbox, from new business to volunteers and event places, marked as you reply</li>
+              <li data-c="portal.partner.a-dashboard-of">A dashboard of what the site is doing: visits, where they came from, which work gets looked at, and what turned into an enquiry</li>
+              <li data-c="portal.partner.donations-and-payments">Donations and payments through your own Stripe account, if the site takes them</li>
+              <li data-c="portal.partner.logins-for-up">Logins for up to three people, a handover call, and anything new made editable when you need it</li>
+              <li data-c="portal.partner.anything-i-built">Anything I built that breaks is fixed free, for as long as you are on the plan</li>
+              <li data-c="portal.partner.hosting-domain-security">Hosting, domain, security certificate and uptime looked after, and a reply the same working day</li>
+              <li data-c="portal.partner.an-hour-a">An hour a month of my time for what the panel cannot do, a monthly report, and fifteen percent off anything bigger</li>
+            </ul>
+          </div>
+
+          <p class="plan-gate" id="planGate" hidden></p>
+
+          <div class="clause plan-keys">
+            <h3 data-c="portal.maintenance.what-i-will">What I will need from you</h3>
+            <p data-c="portal.maintenance.payments-donations-and">Payments, donations and automatic emails run on accounts in your name, so the money and the mail are yours. To set them up I will need access to those accounts: usually Stripe, the email address the site sends from with an app password, your domain's DNS, and Google Analytics and Search Console.</p>
+            <p><strong data-c="portal.maintenance.never-type-a">Never type a password, key or secret into this portal or an email.</strong> <span data-c="portal.maintenance.i-will-ask">I will ask you to add me to each account as a team member, or send you a one time secure link.</span></p>
+          </div>
+
+          <div class="plan-small">
+            <p data-c="portal.maintenance.billed-monthly-from">Billed monthly from the day you start, by card, through Stripe. Stripe emails you a receipt for every payment.</p>
+            <p data-c="portal.maintenance.cancel-any-time">The first three months are the minimum. After that, cancel any time: the plan runs to the end of the month you have paid for.</p>
+            <p data-c="portal.maintenance.when-a-plan">When a plan ends, the panel switches off and every change you made is written into the site itself, so it stays exactly as it was. The site is always yours.</p>
+            <p><span data-c="portal.maintenance.past-your-plans">Past the hour, it is one hundred pounds an hour, and I say so before I start, never after.</span> <a href="/terms">Full terms</a></p>
+          </div>
+          <p class="msg" data-msg="subscribe"></p>
+        </div>
+      </div>
+      </div>
+
+    </div>
+  </section>
+
+  <footer class="site-foot">
+    <div class="shell">
+      <div class="foot-top">
+        <a class="foot-mark" href="/" aria-label="21 Portfolios, home">
+          <img src="yd-mark.webp" alt="" width="617" height="367">
+        </a>
+        <div class="foot-nav">
+          <div class="foot-col">
+            <h4 data-c="site.foot.your-project">Your project</h4>
+            <a href="/terms">Full terms</a>
+            <a href="/pricing">Pricing</a>
+            <a href="/faq">Questions</a>
+          </div>
+          <div class="foot-col">
+            <h4 data-c="site.foot.reach-me">Reach me</h4>
+            <a href="mailto:yahyadeeni1@gmail.com">yahyadeeni1@gmail.com</a>
+            <a href="tel:+447341106344">+44 7341 106344</a>
+          </div>
+        </div>
+      </div>
+      <div class="foot-bottom">
+        <span>&copy; 21 Portfolios, <span data-year>2026</span>. All rights reserved.</span>
+        <span><a href="/privacy">Privacy</a> &middot; <a href="/terms">Terms</a> &middot; <a href="/admin" rel="nofollow">Admin</a></span>
+      </div>
+    </div>
+  </footer>
+
+</main>
+
+<script src="assets/site.js"></script>
+<script src="assets/content.js"></script>
+<script>
+/* The portal ---------------------------------------------------------------
+
+   Nothing about the project is in this file. A code is posted to
+   /api/portal, which looks it up and sends back that project and only that
+   project, and everything on the page is filled in from the answer. The
+   payment details come the same way, so a copy of this page saved from the
+   browser carries no bank details to alter.
+
+   Progress is remembered per project in this browser so a client who closes
+   the tab comes back to where they were. That is a convenience and nothing
+   more: the record of what actually happened is the email each step sends,
+   which is on my side and cannot be edited from here. Clearing site data
+   loses the progress and loses nothing else.
+
+   See api/portal.js for the environment variables. */
+
+(() => {
+  const ENDPOINT = '/api/portal';
+  const STEPS = ['how', 'agreement', 'assets', 'deposit', 'build', 'maintenance'];
+  /* Which completed step unlocks which panel. "how" needs nothing; the build
+     opens once the deposit has been declared. Maintenance opens with the
+     build, and on its own for a site that is already live: a client whose
+     site was built before this portal existed should not have to sign a
+     build agreement to reach the plans. See unlocked(). */
+  const NEEDS = { how:null, agreement:'how', assets:'agreement', deposit:'assets', build:'deposit', maintenance:'deposit' };
+  const PLAN_STAGES = ['ready', 'live'];
+  const ONGOING = ['active', 'trialing', 'past_due', 'unpaid', 'paused'];
+
+  const $  = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+
+  let CODE = '';
+  let KEY  = '';
+  let done = {};
+  let PROJECT = null;
+  const STAGES = ['waiting', 'design', 'build', 'review', 'ready', 'live'];
+
+  /* localStorage throws outright in a locked down browser rather than
+     returning nothing, so every touch of it is wrapped. The portal works
+     without it; it just forgets where you were. */
+  const store = {
+    get(k){ try { return localStorage.getItem(k); } catch { return null; } },
+    set(k, v){ try { localStorage.setItem(k, v); } catch {} },
+  };
+  const save = () => store.set(KEY, JSON.stringify(done));
+  const load = () => { try { return JSON.parse(store.get(KEY) || '{}') || {}; } catch { return {}; } };
+
+  /* The server records a date against each step it has received. Anything it
+     names is done, whatever this browser thinks, and the result is written
+     back so the page still reads right if the next visit cannot reach the
+     store. Nothing is ever unticked from here: a step this browser sent a
+     moment ago may not be on the store yet. */
+  /* Anything this browser remembers that the store has never heard of, given
+     to it once. A client who finished two steps before any of this was being
+     recorded has that history in one browser and nowhere else, and this is
+     the only chance to rescue it. Nothing is waited on: the page is already
+     right, and this is for the next device. */
+  function handOverSteps(known){
+    const held = known && typeof known === 'object' ? known : {};
+    const mine = Object.keys(done).filter(k => done[k] === true && !held[k]);
+    if (!mine.length || !CODE) return;
+    post({ action:'steps', code: CODE, done: mine }).catch(() => {});
+  }
+
+  /* ---- drafts -------------------------------------------------------------
+
+     A form half filled on a laptop, finished on a phone. Kept on the project
+     rather than in this browser, so it travels; written on a timer rather
+     than on every keystroke, so a long answer is one write and not two
+     hundred; and never allowed to interrupt typing, because losing a draft is
+     a nuisance and a form that stutters is a broken form. */
+  const DRAFT_FIELDS = [
+    'signName', 'signEmail',
+    'aDomain', 'aFiles', 'aAccess', 'aRefs', 'aGoal', 'aNotes',
+    'dRef', 'dWhen',
+    'fNotes',
+  ];
+  /* Which boxes belong to which step, so a sent step stops this page saving
+     them and the others carry on. */
+  const DRAFT_OF = {
+    agreement: ['signName', 'signEmail'],
+    assets:    ['aDomain', 'aFiles', 'aAccess', 'aRefs', 'aGoal', 'aNotes'],
+    deposit:   ['dRef', 'dWhen'],
+    feedback:  ['fNotes'],
+  };
+  let draftTimer = 0;
+  let lastDraft = '';
+  /* Only what somebody has actually typed into since this page loaded. A box
+     nobody has touched is left out of the save entirely, so a tab sitting
+     open with an empty form cannot save that emptiness over something typed
+     on another one. */
+  const touched = new Set();
+
+  function readDraft(){
+    const out = {};
+    touched.forEach(id => {
+      const el = $('#' + id);
+      if (el) out[id] = el.value.slice(0, 4000);   // empty means cleared on purpose
+    });
+    return out;
+  }
+
+  function fillDraft(draft){
+    if (!draft || typeof draft !== 'object') return;
+    DRAFT_FIELDS.forEach(id => {
+      const el = $('#' + id);
+      /* Only into an empty box. Something typed on this device in the last
+         few seconds beats something the server saved a minute ago. */
+      if (el && !el.value && draft[id]) el.value = draft[id];
+    });
+    lastDraft = JSON.stringify(readDraft());
+  }
+
+  async function keepDraft(){
+    if (!CODE) return;
+    const draft = readDraft();
+    const now = JSON.stringify(draft);
+    if (now === lastDraft) return;          // nothing has actually changed
+    lastDraft = now;
+    try { await post({ action:'draft', code: CODE, draft }); } catch {}
+  }
+
+  const draftSoon = () => {
+    clearTimeout(draftTimer);
+    draftTimer = setTimeout(keepDraft, 1800);
+  };
+
+  function mergeSteps(steps){
+    if (!steps || typeof steps !== 'object') return;
+    let changed = false;
+    for (const k of Object.keys(steps)) {
+      if (steps[k] && done[k] !== true) { done[k] = true; changed = true; }
+    }
+    if (changed) save();
+  }
+
+  const money = n => '£' + Number(n || 0).toLocaleString('en-GB');
+  const fill = (sel, text) => $$(sel).forEach(el => { el.textContent = text; });
+
+  /* ---- the gate --------------------------------------------------------- */
+  const gate = $('#gate'), gateMsg = $('#gateMsg'), openBtn = $('#openBtn'), codeIn = $('#code');
+
+  function say(el, text, good){
+    el.textContent = text;
+    el.classList.toggle('good', !!good);
+    el.classList.toggle('bad', !good);
+    el.classList.toggle('show', !!text);
+    /* A refusal that lands off screen, or under the fixed motion control at
+       the bottom left, reads as the button doing nothing at all. */
+    if (text) el.scrollIntoView({ block:'center', behavior:'smooth' });   // scroll-padding-top clears the sticky rail
+  }
+
+  async function post(payload){
+    const res = await fetch(ENDPOINT, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+    let data = null;
+    try { data = await res.json(); } catch {}
+    /* A host that is not running the function serves the file, which is a
+       200 with source code in the body. Only an explicit ok counts. */
+    if (!res.ok || !data || data.ok !== true) {
+      throw new Error((data && data.error) || 'That did not go through.');
+    }
+    return data;
+  }
+
+  async function open(){
+    const code = codeIn.value.trim();
+    if (!code) return say(gateMsg, 'Put your code in first.');
+    openBtn.disabled = true;
+    const label = openBtn.textContent;
+    openBtn.textContent = 'Opening';
+    say(gateMsg, '');
+    try {
+      const data = await post({ action:'open', code });
+      CODE = code;
+      KEY  = 'portal:' + code.toLowerCase().replace(/[\s-]/g, '');
+      /* What this browser remembers, then what the server knows on top.
+         The server is the one that has seen every device, so it wins; the
+         browser is kept as the fallback for the moment after a step is sent
+         but before the store has caught up, and for a project whose steps
+         predate this being recorded at all. */
+      done = load();
+      mergeSteps(data.project && data.project.steps);
+      apply(data);
+      fillDraft(data.project && data.project.draft);
+      handOverSteps(data.project && data.project.steps);
+      gate.classList.add('gone');
+      setTimeout(() => { gate.hidden = true; }, 520);
+      afterReturn();
+    } catch (e) {
+      say(gateMsg, e.message || 'That code does not match a project.');
+      openBtn.disabled = false;
+      openBtn.textContent = label;
+    }
+  }
+
+  /* One listener for the whole form rather than eleven, and a last attempt
+     as the page goes away: closing the tab is exactly when an unsaved draft
+     would otherwise be lost, and it is the case this whole thing exists for.
+     sendBeacon survives an unload where fetch does not. */
+  addEventListener('input', e => {
+    if (!e.target || !DRAFT_FIELDS.includes(e.target.id)) return;
+    touched.add(e.target.id);
+    draftSoon();
+  });
+
+  /* On document, which is where visibilitychange is fired. On window it
+     depends on the event bubbling, and a draft that survives a closed tab
+     only in some browsers is not worth having. */
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden') flushDraft();
+  });
+  addEventListener('pagehide', flushDraft);
+
+  function flushDraft(){
+    clearTimeout(draftTimer);
+    if (!CODE) return;
+    const draft = readDraft();
+    const now = JSON.stringify(draft);
+    if (now === lastDraft) return;
+    lastDraft = now;
+    try {
+      const body = JSON.stringify({ action:'draft', code: CODE, draft });
+      if (navigator.sendBeacon) {
+        navigator.sendBeacon(ENDPOINT, new Blob([body], { type:'application/json' }));
+      } else {
+        fetch(ENDPOINT, { method:'POST', headers:{ 'Content-Type':'application/json' }, body, keepalive:true });
+      }
+    } catch {}
+  }
+
+  openBtn.addEventListener('click', open);
+  codeIn.addEventListener('keydown', e => { if (e.key === 'Enter') open(); });
+
+  /* ---- filling the page -------------------------------------------------- */
+  function apply(data){
+    const p = data.project || {};
+    PROJECT = p;
+    $('#app').hidden = false;
+
+    fill('[data-client]',  p.client  || 'Your project');
+    fill('[data-project]', p.project || 'Website');
+    fill('[data-start]',   p.start   || 'To be agreed');
+    fill('[data-launch]',  p.launch  || 'To be agreed');
+    fill('[data-fee]',     money(p.fee));
+    fill('[data-deposit]', money(p.deposit));
+    fill('[data-balance]', money(p.balance));
+    fill('[data-today]',   new Date().toLocaleDateString('en-GB', { day:'numeric', month:'long', year:'numeric' }));
+
+    /* Payment details only exist if they were deliberately configured. With
+       nothing set the panel keeps its default, which is to invoice. */
+    const pay = (data.payment || '').trim();
+    if (pay){
+      const box = $('#payBox');
+      box.textContent = '';
+      const pre = document.createElement('p');
+      pre.style.whiteSpace = 'pre-line';
+      pre.textContent = pay;          // textContent, so it is data and not markup
+      box.appendChild(pre);
+    }
+
+    document.title = '21 Portfolios | ' + (p.client || 'Client portal');
+    render();
+    setupSignature();
+  }
+
+  /* ---- steps ------------------------------------------------------------- */
+  function unlocked(step){
+    if (step === 'maintenance' && PROJECT &&
+        (PLAN_STAGES.includes(PROJECT.stage) || PROJECT.plan)) return true;
+    const needs = NEEDS[step];
+    return needs === null || done[needs] === true;
+  }
+
+  function show(step){
+    if (!unlocked(step)) return;
+    $$('.panel').forEach(p => p.classList.toggle('on', p.dataset.panel === step));
+    $$('.step-btn').forEach(b => b.classList.toggle('on', b.dataset.step === step));
+    scrollTo({ top:0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
+  }
+
+  function render(){
+    $$('.step-btn').forEach(btn => {
+      const step = btn.dataset.step;
+      const ok = unlocked(step);
+      btn.disabled = !ok;
+      btn.classList.toggle('done', done[step] === true);
+      const lock = btn.querySelector('.lock');
+      if (lock) lock.hidden = ok;
+    });
+
+    /* The tracker mirrors what has been sent, not what I have done with it.
+       It says "with Yahya", never "approved", because this page has no way
+       of knowing that. */
+    const order = ['agreement', 'assets', 'deposit', 'feedback'];
+    let reached = true;
+    order.forEach(k => {
+      const tag = $(`[data-tag="${k}"]`);
+      if (!tag) return;
+      if (done[k]){
+        tag.textContent = 'With Yahya';
+        tag.className = 'tag done';
+      } else if (reached){
+        tag.textContent = 'Your turn';
+        tag.className = 'tag now';
+        reached = false;
+      } else {
+        tag.textContent = 'Waiting';
+        tag.className = 'tag';
+      }
+    });
+
+    const n = order.filter(k => done[k]).length;
+    $('#barFill').style.width = (n / order.length * 100) + '%';
+    const all = $('#allDone');
+    if (all) all.hidden = n < order.length;
+
+    renderStages();
+    renderPlan();
+  }
+
+  /* ---- maintenance ------------------------------------------------------- */
+
+  /* This tab only, and only for the trip to Stripe and back. The page
+     forgets the code on every load, which is right, but a client coming back
+     from paying should land on their plan rather than on the code box. It is
+     read once on the way back and removed. */
+  const trip = {
+    set(v){ try { sessionStorage.setItem('portal:trip', v); } catch {} },
+    take(){ try { const v = sessionStorage.getItem('portal:trip'); sessionStorage.removeItem('portal:trip'); return v; } catch { return null; } },
+  };
+
+  const longDate = iso => {
+    const d = new Date(iso || '');
+    return isNaN(d) ? '' : d.toLocaleDateString('en-GB', { day:'numeric', month:'long', year:'numeric' });
+  };
+  const pence = n => {
+    const v = Math.max(0, Math.round(Number(n) || 0));
+    return '£' + (v / 100).toLocaleString('en-GB', { minimumFractionDigits: v % 100 ? 2 : 0, maximumFractionDigits: 2 });
+  };
+
+  function renderPlan(){
+    if (!PROJECT) return;
+    const pl = PROJECT.plan;
+    const ongoing = Boolean(pl && ONGOING.includes(pl.status));
+    const setup = PROJECT.plans || {};
+
+    const now = $('#planNow');
+    now.hidden = !pl;
+    /* An ended plan still shows, so the client can see it ended and when,
+       with the plan underneath to start again from. */
+    $('#planPick').hidden = ongoing;
+
+    if (pl){
+      $('#planName').textContent = pl.name || 'Your plan';
+      const STATE = {
+        active: 'Running', trialing: 'Running', past_due: 'Payment failed', unpaid: 'Unpaid',
+        paused: 'Paused', incomplete: 'Setting up', incomplete_expired: 'Did not start', canceled: 'Ended',
+      };
+      const tag = $('#planState');
+      const ending = pl.ends && pl.status !== 'canceled';
+      tag.textContent = (ending ? 'Ending' : (STATE[pl.status] || 'Running')) + (pl.live ? '' : ', test mode');
+      tag.className = 'tag ' + (['past_due', 'unpaid'].includes(pl.status) ? 'bad' : ongoing ? 'done' : '');
+
+      const facts = $('#planFacts');
+      facts.textContent = '';
+      const row = (k, v, red) => {
+        if (!v) return;
+        const d = document.createElement('div');
+        const dt = document.createElement('dt'); dt.textContent = k;
+        const dd = document.createElement('dd'); dd.textContent = v;
+        if (red) dd.className = 'v red';
+        d.append(dt, dd); facts.appendChild(d);
+      };
+      row('Each month', pence(pl.amount), true);
+      row('Started', longDate(pl.since));
+      const inMinimum = pl.minimum && Date.now() < new Date(pl.minimum).getTime() && ongoing;
+      if (inMinimum) row('Minimum term until', longDate(pl.minimum));
+      if (pl.status === 'canceled') row('Ended', longDate(pl.ends));
+      else if (ending) row('Ends', longDate(pl.ends));
+      else row('Next payment', longDate(pl.renews));
+
+      const note = $('#planNote');
+      const NOTE = {
+        past_due: 'The last payment did not go through. Stripe will try again on its own; updating your card under Manage billing sorts it straight away.',
+        unpaid: 'Payments have stopped going through, so the plan is on hold. Update your card under Manage billing, or email me.',
+        incomplete: 'Waiting on the first payment to clear. This updates by itself, there is nothing to do.',
+        paused: 'The plan is paused. Email me when you want it back on.',
+      };
+      note.textContent = ending
+        ? `Cancelled. It runs until ${longDate(pl.ends)}, and nothing more is taken after that.`
+        : (NOTE[pl.status] || (inMinimum
+          ? `Your first three months run to ${longDate(pl.minimum)}. Until then Manage billing covers your card and invoices; after it, you can cancel from there too.`
+          : ''));
+      note.hidden = !note.textContent;
+      /* An ended plan has nothing left to manage from here. */
+      $('#planManage').closest('.act').hidden = pl.status === 'canceled' || pl.status === 'incomplete_expired';
+    }
+
+    const can = setup.online && setup.stageOk && !ongoing;
+    $$('[data-subscribe]').forEach(b => { if (b.textContent !== 'Opening checkout') b.disabled = !can; });
+    const gate = $('#planGate');
+    gate.textContent = ongoing ? '' :
+      !setup.online  ? 'Plans cannot be started online just yet. Email me and I will set one up for you.' :
+      !setup.stageOk ? 'Plans start once your site is ready to launch. Until then there is nothing to look after, so nothing is billed.' :
+      '';
+    gate.hidden = !gate.textContent;
+  }
+
+  /* Off to Stripe. The server builds the checkout, the price included; this
+     only says which plan and follows the link it is given. */
+  $$('[data-subscribe]').forEach(btn => btn.addEventListener('click', async () => {
+    const msg = $('[data-msg="subscribe"]');
+    const label = btn.textContent;
+    btn.disabled = true;
+    btn.textContent = 'Opening checkout';
+    say(msg, '');
+    try {
+      const r = await post({ action:'subscribe', code: CODE, plan: btn.dataset.subscribe });
+      trip.set(CODE);
+      location.href = r.url;
+    } catch (e) {
+      say(msg, e.message || 'Stripe would not open a checkout just now.');
+      btn.textContent = label;
+      renderPlan();
+    }
+  }));
+
+  $('#planManage').addEventListener('click', async () => {
+    const btn = $('#planManage');
+    const msg = $('[data-msg="manage"]');
+    const label = btn.textContent;
+    btn.disabled = true; btn.textContent = 'Opening';
+    say(msg, '');
+    try {
+      const r = await post({ action:'manage', code: CODE });
+      trip.set(CODE);
+      location.href = r.url;
+    } catch (e) {
+      say(msg, e.message || 'Stripe would not open the billing page just now.');
+      btn.disabled = false; btn.textContent = label;
+    }
+  });
+
+  /* ---- back from Stripe -------------------------------------------------
+
+     Three ways back. From a finished checkout, with a session to confirm;
+     from a checkout abandoned with the back link; and from the billing page.
+     The address says which, and it is tidied away once it has been read, so
+     a refresh or a bookmark does not run any of this twice. */
+  const came = (() => {
+    const q = new URLSearchParams(location.search);
+    const how = q.get('billing');
+    if (!['done', 'cancelled', 'back'].includes(how)) return null;
+    return { how, session: q.get('session_id') || '' };
+  })();
+
+  function tidyAddress(){
+    try { history.replaceState(null, '', location.pathname + location.hash); } catch {}
+  }
+
+  let returned = false;
+  async function afterReturn(){
+    if (!came || returned) return;
+    returned = true;
+    const { how, session } = came;
+    tidyAddress();
+    show('maintenance');
+    const msg = $('[data-msg="plan"]');
+
+    if (how === 'cancelled'){
+      say(msg, 'Checkout closed before paying. Nothing was taken.', true);
+      return;
+    }
+
+    /* Stripe can take a moment to call a payment done, so a checkout that is
+       still settling is asked again, a few times, before this gives up and
+       says the email will follow. */
+    say(msg, how === 'done' ? 'Confirming your plan with Stripe.' : 'Checking your plan with Stripe.', true);
+    for (let tries = 0; tries < 8; tries++){
+      try {
+        const r = await post({ action:'billing', code: CODE, session: how === 'done' ? session : '' });
+        if (r.pending){ await new Promise(res => setTimeout(res, 2000)); continue; }
+        PROJECT.plan = r.plan || null;
+        render();
+        if (r.expired) return say(msg, 'That checkout ran out of time before it was paid. Nothing was taken; start it again below.');
+        if (how === 'done' && r.plan && ONGOING.includes(r.plan.status)) {
+          return say(msg, `You are on ${r.plan.name}. A confirmation is on its way to your inbox, and Stripe sends the receipt.`, true);
+        }
+        return say(msg, '');
+      } catch (e) {
+        return say(msg, (e.message || 'Stripe did not answer just now.') + ' Your payment is safe either way.');
+      }
+    }
+    say(msg, 'Stripe is still settling the payment. It will show here within a few minutes, and you will get an email when it does. There is no need to pay again.');
+  }
+
+  /* Where the build has got to. This is the one part of the page the client
+     cannot move: it comes from the project config, so it says what I say it
+     says. Everything before the current stage is done, the current one is
+     running, everything after is still to come. */
+  function renderStages(){
+    const stage = (PROJECT && PROJECT.stage) || 'waiting';
+    const at = STAGES.indexOf(stage);
+
+    $$('#stages .track-row').forEach(row => {
+      const i = STAGES.indexOf(row.dataset.stage);
+      const tag = row.querySelector('.tag');
+      if (at > i){ tag.textContent = 'Done';        tag.className = 'tag done'; }
+      else if (at === i){ tag.textContent = 'Running'; tag.className = 'tag now'; }
+      else { tag.textContent = 'To come';           tag.className = 'tag'; }
+    });
+
+    /* A sentence from me beats a row of labels, so if there is one it shows
+       underneath. Set as text, never as markup: it arrives from the server
+       and there is no reason for it to be able to carry any. */
+    const note = $('#stageNote'), when = $('#stageWhen');
+    const text = (PROJECT && PROJECT.note) ||
+      (stage === 'waiting'
+        ? 'Nothing has started yet. Design begins once the deposit has cleared and your material is with me.'
+        : '');
+    note.textContent = text;
+    note.hidden = !text;
+
+    const stamp = PROJECT && PROJECT.updated;
+    when.textContent = stamp ? 'Last updated ' + stamp : '';
+    when.hidden = !stamp;
+  }
+
+  $('#steps').addEventListener('click', e => {
+    const btn = e.target.closest('.step-btn');
+    if (btn && !btn.disabled) show(btn.dataset.step);
+  });
+
+  /* "Start" is the one button that unlocks without sending anything. */
+  $$('[data-advance]').forEach(btn => btn.addEventListener('click', () => {
+    done[btn.dataset.advance] = true;
+    save(); render();
+    show(STEPS[STEPS.indexOf(btn.dataset.advance) + 1]);
+  }));
+
+  /* ---- the signature ----------------------------------------------------- */
+  /* Drawn at device resolution so it is not a soft enlargement of a small
+     bitmap when it arrives as an attachment. The strokes are kept as points
+     rather than only painted, so a resize can redraw them instead of wiping
+     what somebody already signed. */
+  let strokes = [], drawn = false, sigCtx = null, sigCanvas = null;
+
+  function setupSignature(){
+    sigCanvas = $('#sigCanvas');
+    if (!sigCanvas || sigCtx) return;
+    const pad = $('#sigPad');
+
+    /* A canvas sized while its panel is still display:none gets a zero by
+       zero backing store, and nothing drawn on it afterwards lands anywhere,
+       silently. The observer means the surface is built the moment the panel
+       is actually on screen, and rebuilt if the window changes, rather than
+       once at a point where the element has no size yet. */
+    const paint = () => {
+      const r = sigCanvas.getBoundingClientRect();
+      if (!r.width || !r.height) return;
+      const dpr = Math.min(devicePixelRatio || 1, 2);
+      sigCanvas.width  = Math.round(r.width  * dpr);
+      sigCanvas.height = Math.round(r.height * dpr);
+      sigCtx = sigCanvas.getContext('2d');
+      sigCtx.scale(dpr, dpr);
+      sigCtx.strokeStyle = '#0A0807';
+      sigCtx.lineWidth = 2;
+      sigCtx.lineCap = 'round';
+      sigCtx.lineJoin = 'round';
+      /* An attachment on a white background, whatever the page behind it. */
+      sigCtx.save();
+      sigCtx.setTransform(1, 0, 0, 1, 0, 0);
+      sigCtx.fillStyle = '#FFFFFF';
+      sigCtx.fillRect(0, 0, sigCanvas.width, sigCanvas.height);
+      sigCtx.restore();
+      for (const s of strokes){
+        sigCtx.beginPath();
+        s.forEach((pt, i) => i ? sigCtx.lineTo(pt.x, pt.y) : sigCtx.moveTo(pt.x, pt.y));
+        sigCtx.stroke();
+      }
+    };
+    paint();
+    if (window.ResizeObserver) new ResizeObserver(paint).observe(sigCanvas);
+    else addEventListener('resize', paint);
+
+    const at = e => {
+      const r = sigCanvas.getBoundingClientRect();
+      return { x: e.clientX - r.left, y: e.clientY - r.top };
+    };
+
+    sigCanvas.addEventListener('pointerdown', e => {
+      if (!sigCtx) paint();
+      if (!sigCtx) return;
+      sigCanvas.setPointerCapture(e.pointerId);
+      strokes.push([at(e)]);
+      drawn = true;
+      pad.classList.add('drawn');
+      e.preventDefault();
+    });
+    sigCanvas.addEventListener('pointermove', e => {
+      if (!sigCanvas.hasPointerCapture(e.pointerId) || !strokes.length) return;
+      const s = strokes[strokes.length - 1];
+      const pt = at(e);
+      s.push(pt);
+      sigCtx.beginPath();
+      sigCtx.moveTo(s[s.length - 2].x, s[s.length - 2].y);
+      sigCtx.lineTo(pt.x, pt.y);
+      sigCtx.stroke();
+      e.preventDefault();
+    });
+
+    $('#sigClear').addEventListener('click', () => {
+      strokes = []; drawn = false;
+      pad.classList.remove('drawn');
+      paint();
+    });
+  }
+
+  /* ---- sending ----------------------------------------------------------- */
+  const val = id => { const el = $('#' + id); return el ? el.value.trim() : ''; };
+
+  const FORMS = {
+    agreement: () => {
+      if (!drawn)           return { error:'Draw your signature in the box first.' };
+      if (!val('signName')) return { error:'Put the name of whoever is signing.' };
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val('signEmail'))) return { error:'That email does not look right.' };
+      return {
+        hp: val('hpAgreement'),
+        signature: sigCanvas.toDataURL('image/png'),
+        fields: {
+          'Signed by': val('signName'),
+          'Email': val('signEmail'),
+          'Signed on': new Date().toLocaleString('en-GB'),
+          'Agreed total': $('[data-fee]').textContent,
+          'Deposit due': $('[data-deposit]').textContent,
+          'Balance on completion': $('[data-balance]').textContent,
+          'Ready to launch by': $('[data-launch]').textContent,
+        },
+      };
+    },
+    assets: () => {
+      if (!val('aDomain') && !val('aFiles') && !val('aGoal')) {
+        return { error:'Fill in at least the domain, the files or what the site has to do.' };
+      }
+      return {
+        hp: val('hpAssets'),
+        fields: {
+          'Domain': val('aDomain'),
+          'Where the files are': val('aFiles'),
+          'Accounts the site connects to': val('aAccess'),
+          'Sites they like': val('aRefs'),
+          'What the site has to do': val('aGoal'),
+          'Anything else': val('aNotes'),
+        },
+      };
+    },
+    deposit: () => ({
+      hp: val('hpDeposit'),
+      fields: {
+        'Reference used': val('dRef'),
+        'Sent': val('dWhen'),
+        'Amount': $('[data-deposit]').textContent,
+      },
+    }),
+    feedback: () => {
+      if (!val('fNotes')) return { error:'There is nothing in the box yet.' };
+      return { hp: val('hpFeedback'), fields: { 'Feedback': val('fNotes') } };
+    },
+  };
+
+  const AFTER = {
+    agreement: 'Signed. Your copy is on its way to you now, with the full terms and your signature on it. Keep it. You will hear back today.',
+    assets:    'That is with me. Send it again any time if something else turns up.',
+    deposit:   'Noted, and there is an email on its way confirming that. Once it actually lands I will send you a receipt, and the clock starts from there.',
+    feedback:  'With me. I will come back to you on it rather than silently changing things.',
+  };
+
+  $$('[data-send]').forEach(btn => btn.addEventListener('click', async () => {
+    const step = btn.dataset.send;
+    const msg = $(`[data-msg="${step}"]`);
+    const built = FORMS[step]();
+
+    if (built.error) return say(msg, built.error);
+
+    /* Nothing human fills the off screen field. Same confirmation either way,
+       so a bot learns nothing from being refused. */
+    if (built.hp){
+      say(msg, AFTER[step], true);
+      return;
+    }
+
+    const label = btn.textContent;
+    btn.disabled = true;
+    btn.textContent = 'Sending';
+    say(msg, '');
+
+    try {
+      const sent = await post({ action:'submit', code: CODE, step, fields: built.fields, signature: built.signature });
+      done[step] = true;
+      /* Sending the deposit is what opens the build panel. */
+      save();
+      mergeSteps(sent && sent.steps);
+      /* Sent, so it is no longer a draft. The server has already dropped its
+         fields; this stops the next idle timer putting them back. */
+      clearTimeout(draftTimer);
+      DRAFT_OF[step].forEach(id => touched.delete(id));
+      lastDraft = JSON.stringify(readDraft());
+      render();
+      say(msg, AFTER[step], true);
+      btn.textContent = 'Sent';
+    } catch (e) {
+      say(msg, (e.message || 'That did not go through.') +
+        ' Email it to yahyadeeni1@gmail.com instead so it is not lost.');
+      btn.disabled = false;
+      btn.textContent = label;
+    }
+  }));
+  /* Coming back from Stripe in the same tab, the code it left with is still
+     here and the portal opens itself. From anywhere else it is not, and the
+     code box asks as usual; the return is handled once it is opened. */
+  if (came) {
+    const code = trip.take();
+    if (code) { codeIn.value = code; open(); }
+  } else {
+    /* Left for Stripe and came back some other way, with the back button or
+       a bookmark: the kept code is not needed, so it does not stay. */
+    trip.take();
+  }
+})();
+</script>
+</body>
+</html>
